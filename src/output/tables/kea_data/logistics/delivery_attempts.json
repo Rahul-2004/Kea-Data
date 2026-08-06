@@ -1,0 +1,175 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "delivery_attempts",
+  "schema_hash": "2b0075af7ca26424e96e73660b86567c64bf4f0ced64571348b43d5159a857c3",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "delivery_attempts",
+    "table_comments": "One row represents an attempted final-mile delivery for a shipment.",
+    "columns": [
+      {
+        "column_name": "delivery_attempt_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.delivery_attempts_delivery_attempt_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "shipment_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "driver_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional driver associated with the attempt if carrier telemetry is available."
+      },
+      {
+        "column_name": "attempted_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "attempt_status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "recipient_name",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "failure_reason",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Human-readable failure reason; normally null for delivered attempts."
+      }
+    ],
+    "primary_keys": [
+      "delivery_attempt_id"
+    ],
+    "unique_constraints": [],
+    "foreign_keys": [
+      {
+        "constraint_name": "delivery_attempts_shipment_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "delivery_attempts",
+        "columns": [
+          "shipment_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ]
+      },
+      {
+        "constraint_name": "delivery_attempts_driver_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "delivery_attempts",
+        "columns": [
+          "driver_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "drivers",
+        "target_columns": [
+          "driver_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "delivery_attempts_pkey",
+        "columns": [
+          "delivery_attempt_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "logistics_attempts_shipment_idx",
+        "columns": [
+          "shipment_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "delivery_attempts",
+        "source_columns": [
+          "shipment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "delivery_attempts",
+        "source_columns": [
+          "driver_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "drivers",
+        "target_columns": [
+          "driver_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "The delivery_attempts table stores records of attempted final-mile deliveries for shipments. Each row represents a single delivery attempt, including details such as the shipment ID, driver ID, attempt timestamp, status, recipient name, and failure reason if applicable.",
+    "important_columns": [
+      "delivery_attempt_id",
+      "shipment_id",
+      "attempted_at",
+      "attempt_status"
+    ],
+    "primary_key": [
+      "delivery_attempt_id"
+    ],
+    "declared_foreign_keys": [
+      "shipment_id -> shipments.shipment_id",
+      "driver_id -> drivers.driver_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing delivery success rates by driver or shipment",
+      "Tracking delivery attempt patterns and trends",
+      "Identifying common failure reasons for deliveries"
+    ],
+    "example_natural_language_questions": [
+      "What is the success rate of deliveries by a specific driver?",
+      "How many delivery attempts were made for a particular shipment?",
+      "What are the most common reasons for failed deliveries?"
+    ]
+  }
+}

@@ -1,0 +1,458 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "shipments",
+  "schema_hash": "f6c3dad22873da8cb8227c4fe4907c9d7d8952734ae6f349ccfa893e0742cb91",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "shipments",
+    "table_comments": "One row represents a client shipment from one location to another.",
+    "columns": [
+      {
+        "column_name": "shipment_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.shipments_shipment_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "client_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "origin_location_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "destination_location_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "warehouse_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional fulfillment warehouse used to stage the shipment."
+      },
+      {
+        "column_name": "assigned_vehicle_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "assigned_driver_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "shipment_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "booked_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "picked_up_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "promised_delivery_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "delivered_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Actual successful delivery time; null for unfinished or failed shipments."
+      },
+      {
+        "column_name": "total_weight_kg",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "declared_value",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "shipment_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "shipments_shipment_number_key",
+        "columns": [
+          "shipment_number"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "shipments_client_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipments",
+        "columns": [
+          "client_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "clients",
+        "target_columns": [
+          "client_id"
+        ]
+      },
+      {
+        "constraint_name": "shipments_origin_location_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipments",
+        "columns": [
+          "origin_location_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ]
+      },
+      {
+        "constraint_name": "shipments_destination_location_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipments",
+        "columns": [
+          "destination_location_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ]
+      },
+      {
+        "constraint_name": "shipments_warehouse_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipments",
+        "columns": [
+          "warehouse_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "warehouses",
+        "target_columns": [
+          "warehouse_id"
+        ]
+      },
+      {
+        "constraint_name": "shipments_assigned_vehicle_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipments",
+        "columns": [
+          "assigned_vehicle_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "vehicles",
+        "target_columns": [
+          "vehicle_id"
+        ]
+      },
+      {
+        "constraint_name": "shipments_assigned_driver_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipments",
+        "columns": [
+          "assigned_driver_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "drivers",
+        "target_columns": [
+          "driver_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "shipments_pkey",
+        "columns": [
+          "shipment_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "shipments_shipment_number_key",
+        "columns": [
+          "shipment_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "logistics_shipments_client_date_idx",
+        "columns": [
+          "client_id",
+          "booked_at"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "logistics_shipments_status_date_idx",
+        "columns": [
+          "status",
+          "booked_at"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "logistics_shipments_origin_idx",
+        "columns": [
+          "origin_location_id"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "logistics_shipments_destination_idx",
+        "columns": [
+          "destination_location_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "client_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "clients",
+        "target_columns": [
+          "client_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "origin_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "destination_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "warehouse_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "warehouses",
+        "target_columns": [
+          "warehouse_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "assigned_vehicle_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "vehicles",
+        "target_columns": [
+          "vehicle_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "assigned_driver_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "drivers",
+        "target_columns": [
+          "driver_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipment_items",
+        "source_columns": [
+          "shipment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipment_events",
+        "source_columns": [
+          "shipment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "delivery_attempts",
+        "source_columns": [
+          "shipment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "invoices",
+        "source_columns": [
+          "shipment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The shipments table stores information about client shipments, including their origin, destination, status, and associated details. It tracks the logistics of moving goods from one location to another for clients.",
+    "important_columns": [
+      "shipment_id",
+      "client_id",
+      "origin_location_id",
+      "destination_location_id",
+      "status",
+      "booked_at",
+      "promised_delivery_at",
+      "delivered_at"
+    ],
+    "primary_key": [
+      "shipment_id"
+    ],
+    "declared_foreign_keys": [
+      "client_id -> clients.client_id",
+      "origin_location_id -> locations.location_id",
+      "destination_location_id -> locations.location_id",
+      "warehouse_id -> warehouses.warehouse_id",
+      "assigned_vehicle_id -> vehicles.vehicle_id",
+      "assigned_driver_id -> drivers.driver_id"
+    ],
+    "tables_referencing_this": [
+      "shipment_items.shipment_id -> shipment_id",
+      "shipment_events.shipment_id -> shipment_id",
+      "delivery_attempts.shipment_id -> shipment_id",
+      "invoices.shipment_id -> shipment_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing shipment delivery times and performance",
+      "Tracking shipment status and progress",
+      "Monitoring client shipment activity and trends"
+    ],
+    "example_natural_language_questions": [
+      "What is the average delivery time for shipments?",
+      "How many shipments were delivered on time last month?",
+      "Which clients have the most shipments in progress?"
+    ]
+  }
+}

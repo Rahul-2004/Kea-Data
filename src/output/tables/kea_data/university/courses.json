@@ -1,0 +1,210 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "courses",
+  "schema_hash": "ebe0a7b14401e337109b17ba9c956241f768631996a52f67c324fbd3a92786c6",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "courses",
+    "table_comments": "One row represents a catalog course offered by an academic department.",
+    "columns": [
+      {
+        "column_name": "course_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.courses_course_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "department_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "course_code",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "course_title",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "credits",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Credit hours awarded for successful completion."
+      },
+      {
+        "column_name": "level",
+        "data_type": "smallint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "course_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "courses_course_code_key",
+        "columns": [
+          "course_code"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "courses_department_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "courses",
+        "columns": [
+          "department_id"
+        ],
+        "target_schema": "university",
+        "target_table": "departments",
+        "target_columns": [
+          "department_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "courses_pkey",
+        "columns": [
+          "course_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "courses_course_code_key",
+        "columns": [
+          "course_code"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_courses_department_idx",
+        "columns": [
+          "department_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "courses",
+        "source_columns": [
+          "department_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "departments",
+        "target_columns": [
+          "department_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "sections",
+        "source_columns": [
+          "course_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "course_prerequisites",
+        "source_columns": [
+          "course_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "course_prerequisites",
+        "source_columns": [
+          "prerequisite_course_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The courses table stores information about catalog courses offered by academic departments. It includes details such as course code, title, credits, and level.",
+    "important_columns": [
+      "course_id",
+      "department_id",
+      "course_code",
+      "course_title",
+      "credits"
+    ],
+    "primary_key": [
+      "course_id"
+    ],
+    "declared_foreign_keys": [
+      "department_id -> departments.department_id"
+    ],
+    "tables_referencing_this": [
+      "sections.course_id -> course_id",
+      "course_prerequisites.course_id -> course_id",
+      "course_prerequisites.prerequisite_course_id -> course_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing course offerings by department",
+      "Tracking course prerequisites",
+      "Evaluating course completion rates"
+    ],
+    "example_natural_language_questions": [
+      "Which courses are offered by the Computer Science department?",
+      "What are the prerequisites for the Advanced Database Systems course?",
+      "How many credits does the Introduction to Programming course award?"
+    ]
+  }
+}

@@ -1,0 +1,184 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "inventory_stock",
+  "schema_hash": "df11471050317fe3c15f2e83d91afc0162aecac91c89d9cf558ca1553a6aa31f",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "inventory_stock",
+    "table_comments": "One row represents stock of a product held at one warehouse; it is the warehouse-to-product junction.",
+    "columns": [
+      {
+        "column_name": "inventory_stock_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.inventory_stock_inventory_stock_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "warehouse_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "product_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "quantity_on_hand",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "reserved_quantity",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": "0",
+        "comment": "Units allocated to open shipments but not yet dispatched."
+      },
+      {
+        "column_name": "last_counted_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "inventory_stock_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "inventory_stock_warehouse_id_product_id_key",
+        "columns": [
+          "warehouse_id",
+          "product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "inventory_stock_warehouse_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "inventory_stock",
+        "columns": [
+          "warehouse_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "warehouses",
+        "target_columns": [
+          "warehouse_id"
+        ]
+      },
+      {
+        "constraint_name": "inventory_stock_product_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "inventory_stock",
+        "columns": [
+          "product_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "inventory_stock_pkey",
+        "columns": [
+          "inventory_stock_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "inventory_stock_warehouse_id_product_id_key",
+        "columns": [
+          "warehouse_id",
+          "product_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "logistics_inventory_product_idx",
+        "columns": [
+          "product_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "inventory_stock",
+        "source_columns": [
+          "warehouse_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "warehouses",
+        "target_columns": [
+          "warehouse_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "inventory_stock",
+        "source_columns": [
+          "product_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "This table stores the stock levels of products in various warehouses, acting as a junction between warehouses and products. It tracks the quantity of each product available at each warehouse, including reserved quantities for open shipments.",
+    "important_columns": [
+      "warehouse_id",
+      "product_id",
+      "quantity_on_hand",
+      "reserved_quantity"
+    ],
+    "primary_key": [
+      "inventory_stock_id"
+    ],
+    "declared_foreign_keys": [
+      "warehouse_id -> warehouses.warehouse_id",
+      "product_id -> products.product_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing inventory levels across different warehouses",
+      "Tracking product availability and stock movement",
+      "Monitoring reserved quantities for open shipments"
+    ],
+    "example_natural_language_questions": [
+      "What is the current stock level of product X in warehouse Y?",
+      "How many units of product X are reserved for open shipments in warehouse Y?",
+      "Which warehouses have the highest stock levels for product X?"
+    ]
+  }
+}

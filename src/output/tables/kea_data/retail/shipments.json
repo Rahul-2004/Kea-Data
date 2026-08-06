@@ -1,0 +1,190 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "shipments",
+  "schema_hash": "b67d7cda8a05c4ef28d85ac1f26fd097007cb2c1890ef2b6c37cbc1cc3f5f670",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "shipments",
+    "table_comments": "One row represents the outbound shipment for a shipped customer order.",
+    "columns": [
+      {
+        "column_name": "shipment_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.shipments_shipment_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "order_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "carrier",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "tracking_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "shipped_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "estimated_delivery_date",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "delivered_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Actual delivery timestamp; null for undelivered shipments."
+      },
+      {
+        "column_name": "shipping_cost",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "shipment_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "shipments_order_id_key",
+        "columns": [
+          "order_id"
+        ]
+      },
+      {
+        "name": "shipments_tracking_number_key",
+        "columns": [
+          "tracking_number"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "shipments_order_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "shipments",
+        "columns": [
+          "order_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "shipments_pkey",
+        "columns": [
+          "shipment_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "shipments_order_id_key",
+        "columns": [
+          "order_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "shipments_tracking_number_key",
+        "columns": [
+          "tracking_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_shipments_status_idx",
+        "columns": [
+          "status"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "shipments",
+        "source_columns": [
+          "order_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "This table stores information about outbound shipments for customer orders, including details such as the carrier, tracking number, status, and timestamps for shipping and delivery.",
+    "important_columns": [
+      "shipment_id",
+      "order_id",
+      "carrier",
+      "tracking_number",
+      "status",
+      "shipped_at",
+      "delivered_at",
+      "shipping_cost"
+    ],
+    "primary_key": [
+      "shipment_id"
+    ],
+    "declared_foreign_keys": [
+      "order_id -> sales_orders.order_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing shipment status and delivery times",
+      "Calculating shipping costs and their impact on overall order costs",
+      "Tracking the performance of different shipping carriers"
+    ],
+    "example_natural_language_questions": [
+      "What is the average delivery time for shipments?",
+      "How much do shipping costs contribute to the total order cost?",
+      "Which shipping carrier has the best delivery performance?"
+    ]
+  }
+}

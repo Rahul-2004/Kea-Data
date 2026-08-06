@@ -1,0 +1,168 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "shipment_events",
+  "schema_hash": "940da37f0911054731ab5791c37ecd246e6b88c8a5541baee7a04787ccee4104",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "shipment_events",
+    "table_comments": "One row represents a timestamped tracking event in the lifecycle of a shipment.",
+    "columns": [
+      {
+        "column_name": "shipment_event_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.shipment_events_shipment_event_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "shipment_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "location_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional scan or event location when known."
+      },
+      {
+        "column_name": "event_type",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "occurred_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "notes",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "shipment_event_id"
+    ],
+    "unique_constraints": [],
+    "foreign_keys": [
+      {
+        "constraint_name": "shipment_events_shipment_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipment_events",
+        "columns": [
+          "shipment_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ]
+      },
+      {
+        "constraint_name": "shipment_events_location_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipment_events",
+        "columns": [
+          "location_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "shipment_events_pkey",
+        "columns": [
+          "shipment_event_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "logistics_events_shipment_time_idx",
+        "columns": [
+          "shipment_id",
+          "occurred_at"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipment_events",
+        "source_columns": [
+          "shipment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipment_events",
+        "source_columns": [
+          "location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "The shipment_events table stores timestamped tracking events in the lifecycle of a shipment. It records various events such as shipment creation, updates, and delivery, along with optional location information and notes.",
+    "important_columns": [
+      "shipment_event_id",
+      "shipment_id",
+      "event_type",
+      "occurred_at"
+    ],
+    "primary_key": [
+      "shipment_event_id"
+    ],
+    "declared_foreign_keys": [
+      "shipment_id -> shipments.shipment_id",
+      "location_id -> locations.location_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Tracking shipment progress and delivery times",
+      "Analyzing shipment event patterns and trends"
+    ],
+    "example_natural_language_questions": [
+      "What is the status of a specific shipment?",
+      "How long did it take for a shipment to be delivered?",
+      "What are the most common events in the shipment lifecycle?"
+    ]
+  }
+}

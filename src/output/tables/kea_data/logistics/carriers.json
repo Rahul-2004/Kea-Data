@@ -1,0 +1,174 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "carriers",
+  "schema_hash": "91ab5f8381237b8ecfc52578d3cdc14fb2014d6b2797c2df30d194dc43873330",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "carriers",
+    "table_comments": "One row represents a contracted transportation carrier.",
+    "columns": [
+      {
+        "column_name": "carrier_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.carriers_carrier_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "carrier_code",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "carrier_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "service_level",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Primary carrier service tier."
+      },
+      {
+        "column_name": "contact_email",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "carrier_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "carriers_carrier_code_key",
+        "columns": [
+          "carrier_code"
+        ]
+      },
+      {
+        "name": "carriers_carrier_name_key",
+        "columns": [
+          "carrier_name"
+        ]
+      },
+      {
+        "name": "carriers_contact_email_key",
+        "columns": [
+          "contact_email"
+        ]
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "name": "carriers_pkey",
+        "columns": [
+          "carrier_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "carriers_carrier_code_key",
+        "columns": [
+          "carrier_code"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "carriers_carrier_name_key",
+        "columns": [
+          "carrier_name"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "carriers_contact_email_key",
+        "columns": [
+          "contact_email"
+        ],
+        "is_unique": true
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "vehicles",
+        "source_columns": [
+          "carrier_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "carriers",
+        "target_columns": [
+          "carrier_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "drivers",
+        "source_columns": [
+          "carrier_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "carriers",
+        "target_columns": [
+          "carrier_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The carriers table stores information about transportation carriers that are contracted to provide services. It includes details such as carrier code, name, service level, contact email, and active status.",
+    "important_columns": [
+      "carrier_id",
+      "carrier_code",
+      "carrier_name",
+      "service_level",
+      "contact_email",
+      "active"
+    ],
+    "primary_key": [
+      "carrier_id"
+    ],
+    "declared_foreign_keys": [],
+    "tables_referencing_this": [
+      "vehicles.carrier_id -> carrier_id",
+      "drivers.carrier_id -> carrier_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing carrier performance based on service level",
+      "Tracking active carriers and their contact information",
+      "Monitoring carrier utilization and efficiency"
+    ],
+    "example_natural_language_questions": [
+      "Which carriers provide the highest service level?",
+      "What is the contact information for all active carriers?",
+      "How many vehicles and drivers are associated with each carrier?"
+    ]
+  }
+}

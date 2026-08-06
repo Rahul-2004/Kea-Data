@@ -1,0 +1,181 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "returns",
+  "schema_hash": "ad440e98600ac38d278ad9d5628f836648af1c34eb5c1f1296780f69d0ae0402",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "returns",
+    "table_comments": "One row represents a return request for one purchased order item.",
+    "columns": [
+      {
+        "column_name": "return_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.returns_return_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "order_item_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "return_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "return_reason",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "requested_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "received_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "refund_amount",
+        "data_type": "numeric",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Approved monetary refund; null before approval or for rejected returns."
+      }
+    ],
+    "primary_keys": [
+      "return_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "returns_order_item_id_key",
+        "columns": [
+          "order_item_id"
+        ]
+      },
+      {
+        "name": "returns_return_number_key",
+        "columns": [
+          "return_number"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "returns_order_item_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "returns",
+        "columns": [
+          "order_item_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "order_items",
+        "target_columns": [
+          "order_item_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "returns_pkey",
+        "columns": [
+          "return_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "returns_order_item_id_key",
+        "columns": [
+          "order_item_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "returns_return_number_key",
+        "columns": [
+          "return_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_returns_requested_idx",
+        "columns": [
+          "requested_at"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "returns",
+        "source_columns": [
+          "order_item_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "order_items",
+        "target_columns": [
+          "order_item_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "The 'returns' table stores information about return requests for purchased order items. It tracks the return status, reason, timestamps, and refund amounts, facilitating the management of returns within the retail business.",
+    "important_columns": [
+      "return_id",
+      "order_item_id",
+      "return_number",
+      "status",
+      "requested_at",
+      "refund_amount"
+    ],
+    "primary_key": [
+      "return_id"
+    ],
+    "declared_foreign_keys": [
+      "order_item_id -> order_items.order_item_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing return rates and reasons",
+      "Tracking return status and processing times",
+      "Calculating refund amounts and trends"
+    ],
+    "example_natural_language_questions": [
+      "What is the return rate for a specific product?",
+      "How long does it typically take to process a return?",
+      "What is the total refund amount for a given period?"
+    ]
+  }
+}

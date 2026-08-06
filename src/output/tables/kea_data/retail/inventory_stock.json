@@ -1,0 +1,184 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "inventory_stock",
+  "schema_hash": "6b0b2e9c3dc7938a2c66472c732573f8d9bcb1ff34b4aacf26387289602d6875",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "inventory_stock",
+    "table_comments": "One row represents the current inventory balance of one product at one store.",
+    "columns": [
+      {
+        "column_name": "inventory_stock_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.inventory_stock_inventory_stock_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "store_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "product_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "quantity_on_hand",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Counted saleable units currently held at the store."
+      },
+      {
+        "column_name": "reorder_point",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Threshold below which replenishment should be considered."
+      },
+      {
+        "column_name": "last_counted_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "inventory_stock_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "inventory_stock_store_id_product_id_key",
+        "columns": [
+          "store_id",
+          "product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "inventory_stock_store_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "inventory_stock",
+        "columns": [
+          "store_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "stores",
+        "target_columns": [
+          "store_id"
+        ]
+      },
+      {
+        "constraint_name": "inventory_stock_product_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "inventory_stock",
+        "columns": [
+          "product_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "inventory_stock_pkey",
+        "columns": [
+          "inventory_stock_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "inventory_stock_store_id_product_id_key",
+        "columns": [
+          "store_id",
+          "product_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_inventory_product_idx",
+        "columns": [
+          "product_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "inventory_stock",
+        "source_columns": [
+          "store_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "stores",
+        "target_columns": [
+          "store_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "inventory_stock",
+        "source_columns": [
+          "product_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "This table stores the current inventory balance of products at each store, including the quantity on hand and the reorder point.",
+    "important_columns": [
+      "store_id",
+      "product_id",
+      "quantity_on_hand",
+      "reorder_point"
+    ],
+    "primary_key": [
+      "inventory_stock_id"
+    ],
+    "declared_foreign_keys": [
+      "store_id -> stores.store_id",
+      "product_id -> products.product_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Monitoring inventory levels across stores",
+      "Identifying products that need reordering",
+      "Analyzing inventory turnover rates"
+    ],
+    "example_natural_language_questions": [
+      "What is the current inventory level for product X at store Y?",
+      "Which products are below their reorder point at store Z?",
+      "How has the inventory level for product A changed over the past month at store B?"
+    ]
+  }
+}

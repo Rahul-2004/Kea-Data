@@ -1,0 +1,203 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "scholarships",
+  "schema_hash": "6720fb3dcb4013c0a9f7b915106ab9ebdbe01cede67b07accdb1ea61deda41c2",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "scholarships",
+    "table_comments": "One row represents a financial-aid scholarship award to a student.",
+    "columns": [
+      {
+        "column_name": "scholarship_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.scholarships_scholarship_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "student_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "program_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional program-specific eligibility target for the award."
+      },
+      {
+        "column_name": "scholarship_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "award_amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Gross scholarship award in US dollars."
+      },
+      {
+        "column_name": "awarded_on",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "academic_year",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "scholarship_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "scholarships_student_id_scholarship_name_academic_year_key",
+        "columns": [
+          "student_id",
+          "scholarship_name",
+          "academic_year"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "scholarships_student_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "scholarships",
+        "columns": [
+          "student_id"
+        ],
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ]
+      },
+      {
+        "constraint_name": "scholarships_program_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "scholarships",
+        "columns": [
+          "program_id"
+        ],
+        "target_schema": "university",
+        "target_table": "programs",
+        "target_columns": [
+          "program_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "scholarships_pkey",
+        "columns": [
+          "scholarship_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "scholarships_student_id_scholarship_name_academic_year_key",
+        "columns": [
+          "student_id",
+          "scholarship_name",
+          "academic_year"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_scholarships_student_idx",
+        "columns": [
+          "student_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "scholarships",
+        "source_columns": [
+          "student_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "scholarships",
+        "source_columns": [
+          "program_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "programs",
+        "target_columns": [
+          "program_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "This table stores financial-aid scholarship awards to students, including details such as the scholarship name, award amount, and academic year. It represents a financial-aid scholarship award to a student.",
+    "important_columns": [
+      "scholarship_id",
+      "student_id",
+      "scholarship_name",
+      "award_amount",
+      "awarded_on",
+      "academic_year",
+      "status"
+    ],
+    "primary_key": [
+      "scholarship_id"
+    ],
+    "declared_foreign_keys": [
+      "student_id -> students.student_id",
+      "program_id -> programs.program_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing scholarship distribution and trends",
+      "Tracking scholarship awards by student and academic year",
+      "Evaluating the impact of scholarships on student enrollment and retention"
+    ],
+    "example_natural_language_questions": [
+      "What is the total amount of scholarships awarded to students in a specific academic year?",
+      "How many scholarships were awarded to students in a particular program?",
+      "What is the average scholarship amount awarded to students?"
+    ]
+  }
+}

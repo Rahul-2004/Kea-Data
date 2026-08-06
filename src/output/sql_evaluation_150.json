@@ -1,0 +1,3589 @@
+{
+  "selection": {
+    "questions": 150,
+    "mode": "all_reference_questions",
+    "sample_values": true
+  },
+  "results": [
+    {
+      "id": "retail_001",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "What is the total revenue from delivered purchases, broken down by merchandise department, for the top 10 departments by total sales value?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT oi.product_id AS merchandise_department, SUM(oi.line_total) AS total_revenue FROM retail.sales_orders so JOIN retail.shipments s ON so.order_id = s.order_id JOIN retail.order_items oi ON so.order_id = oi.order_id WHERE s.status = 'delivered' GROUP BY oi.product_id ORDER BY total_revenue DESC LIMIT 10;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.order_items"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.order_id",
+        "retail.shipments.order_id",
+        "retail.shipments.status",
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.order_items.line_total"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_002",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "How many orders were placed through each sales channel, and what was the average basket value per channel, excluding cancelled and payment-failed orders?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT channel, COUNT(order_id) AS order_count, AVG(total_amount) AS avg_basket_value FROM retail.sales_orders WHERE status NOT IN ('cancelled', 'payment_failed') GROUP BY channel;",
+      "cited_tables": [
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.channel",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.total_amount",
+        "retail.sales_orders.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_003",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "For each state where stores operate, what is the total shipping cost incurred on delivered orders and how many shipments were made?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT r.state_name, SUM(s.shipping_cost) AS total_shipping_cost, COUNT(s.shipment_id) AS number_of_shipments FROM retail.shipments s JOIN retail.sales_orders so ON s.order_id = so.order_id JOIN retail.stores st ON so.store_id = st.store_id JOIN retail.regions r ON st.region_id = r.region_id WHERE s.status = 'delivered' GROUP BY r.state_name;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders",
+        "retail.stores",
+        "retail.regions"
+      ],
+      "cited_columns": [
+        "retail.shipments.status",
+        "retail.shipments.shipping_cost",
+        "retail.shipments.shipment_id",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.store_id",
+        "retail.stores.store_id",
+        "retail.stores.region_id",
+        "retail.regions.region_id",
+        "retail.regions.state_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_004",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "What is the average discount amount per order line across all brands, grouped by brand, for orders that have been delivered?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT p.brand, AVG(oi.discount_amount) AS avg_discount_amount FROM retail.order_items oi JOIN retail.sales_orders so ON oi.order_id = so.order_id JOIN retail.shipments s ON so.order_id = s.order_id JOIN retail.products p ON oi.product_id = p.product_id WHERE s.status = 'delivered' GROUP BY p.brand;",
+      "cited_tables": [
+        "retail.order_items",
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.products"
+      ],
+      "cited_columns": [
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.order_items.discount_amount",
+        "retail.sales_orders.order_id",
+        "retail.shipments.order_id",
+        "retail.shipments.status",
+        "retail.products.product_id",
+        "retail.products.brand"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_005",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "How many distinct shoppers have placed orders at each store location, and what is the total charged amount per store?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.store_name, COUNT(DISTINCT so.customer_id) AS distinct_shoppers, SUM(so.total_amount) AS total_charged_amount FROM retail.sales_orders so JOIN retail.stores s ON so.store_id = s.store_id GROUP BY s.store_name;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.stores"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.customer_id",
+        "retail.sales_orders.total_amount",
+        "retail.stores.store_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_006",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "What is the total refund amount grouped by return reason for returns that have been fully refunded?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT return_reason, SUM(refund_amount) AS total_refund_amount FROM retail.returns WHERE status = 'refunded' GROUP BY return_reason;",
+      "cited_tables": [
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.returns.return_reason",
+        "retail.returns.refund_amount",
+        "retail.returns.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_007",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "For each rewards tier in the loyalty program, what is the average points balance and how many members are currently active?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT tier, AVG(points_balance) AS avg_points_balance, COUNT(loyalty_account_id) AS active_members_count FROM retail.loyalty_accounts WHERE active = true GROUP BY tier ORDER BY tier ASC;",
+      "cited_tables": [
+        "retail.loyalty_accounts"
+      ],
+      "cited_columns": [
+        "retail.loyalty_accounts.tier",
+        "retail.loyalty_accounts.points_balance",
+        "retail.loyalty_accounts.active",
+        "retail.loyalty_accounts.loyalty_account_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_008",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "What is the total merchandise value sold per supplier, considering only delivered orders, for suppliers with more than 5 products in the catalog?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH suppliers_with_more_than_5_products AS (\n    SELECT s.supplier_id, s.supplier_name\n    FROM retail.suppliers s\n    JOIN retail.products p ON s.supplier_id = p.supplier_id\n    GROUP BY s.supplier_id, s.supplier_name\n    HAVING COUNT(p.product_id) > 5\n)\nSELECT s.supplier_name, SUM(oi.line_total) AS total_merchandise_value\nFROM retail.order_items oi\nJOIN retail.sales_orders so ON oi.order_id = so.order_id\nJOIN retail.shipments sh ON so.order_id = sh.order_id\nJOIN retail.products p ON oi.product_id = p.product_id\nJOIN suppliers_with_more_than_5_products s ON p.supplier_id = s.supplier_id\nWHERE so.status = 'delivered'\nGROUP BY s.supplier_name\nHAVING SUM(oi.line_total) > 0;",
+      "cited_tables": [
+        "retail.order_items",
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.products",
+        "retail.suppliers"
+      ],
+      "cited_columns": [
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.order_items.line_total",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.status",
+        "retail.shipments.order_id",
+        "retail.products.product_id",
+        "retail.products.supplier_id",
+        "retail.suppliers.supplier_id",
+        "retail.suppliers.supplier_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_009",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "What is the average number of line items per order, grouped by sales channel, for non-cancelled purchases?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT so.channel, AVG(COUNT(oi.order_item_id)) AS avg_line_items FROM retail.sales_orders so JOIN retail.order_items oi ON so.order_id = oi.order_id WHERE so.status != 'cancelled' GROUP BY so.channel;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.order_items"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.channel",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.status",
+        "retail.order_items.order_item_id",
+        "retail.order_items.order_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_010",
+      "dataset": "retail",
+      "category": "aggregation",
+      "question": "How many products are currently below their replenishment threshold at each store, grouped by store name and state?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.store_name, r.state_name, COUNT(DISTINCT i.product_id) AS products_below_threshold FROM retail.inventory_stock i JOIN retail.stores s ON i.store_id = s.store_id JOIN retail.regions r ON s.region_id = r.region_id WHERE i.quantity_on_hand < i.reorder_point GROUP BY s.store_name, r.state_name ORDER BY s.store_name ASC;",
+      "cited_tables": [
+        "retail.inventory_stock",
+        "retail.stores",
+        "retail.regions"
+      ],
+      "cited_columns": [
+        "retail.inventory_stock.store_id",
+        "retail.inventory_stock.product_id",
+        "retail.inventory_stock.quantity_on_hand",
+        "retail.inventory_stock.reorder_point",
+        "retail.stores.store_id",
+        "retail.stores.region_id",
+        "retail.stores.store_name",
+        "retail.regions.region_id",
+        "retail.regions.state_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_011",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "What is the monthly trend of total order value for delivered purchases over the last 12 months, grouped by month?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('month', so.ordered_at) AS month, SUM(so.total_amount) AS total_order_value FROM retail.sales_orders so JOIN retail.shipments s ON so.order_id = s.order_id WHERE so.status = 'delivered' AND so.ordered_at >= CURRENT_DATE - INTERVAL '12 months' AND so.ordered_at < CURRENT_DATE GROUP BY DATE_TRUNC('month', so.ordered_at) ORDER BY month ASC;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.shipments"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.status",
+        "retail.sales_orders.ordered_at",
+        "retail.sales_orders.total_amount",
+        "retail.shipments.order_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_012",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "How many new customer accounts were registered each quarter over the past two years?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('quarter', c.joined_at) AS quarter, EXTRACT(YEAR FROM c.joined_at) AS year, COUNT(c.customer_id) AS new_customer_accounts FROM retail.customers c WHERE c.joined_at >= DATE_TRUNC('quarter', CURRENT_DATE) - INTERVAL '2 years' GROUP BY quarter, year ORDER BY year, quarter;",
+      "cited_tables": [
+        "retail.customers"
+      ],
+      "cited_columns": [
+        "retail.customers.joined_at",
+        "retail.customers.customer_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_013",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "What is the average number of days between when an order is placed and when it is delivered, broken down by sales channel, for orders placed in 2025?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT so.channel AS sales_channel, AVG(DATE_PART('day', s.delivered_at - so.ordered_at)) AS average_days_to_deliver FROM retail.sales_orders so JOIN retail.shipments s ON so.order_id = s.order_id WHERE EXTRACT(YEAR FROM so.ordered_at) = 2025 AND s.delivered_at IS NOT NULL GROUP BY so.channel;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.shipments"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.channel",
+        "retail.sales_orders.ordered_at",
+        "retail.sales_orders.order_id",
+        "retail.shipments.delivered_at",
+        "retail.shipments.order_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_014",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "For each month in 2025, how many return requests were submitted and what was the total refund amount for approved returns?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('month', r.requested_at) AS month, COUNT(r.return_id) AS return_requests, SUM(r.refund_amount) AS total_refund_amount FROM retail.returns r WHERE DATE_TRUNC('year', r.requested_at) = DATE_TRUNC('year', '2025-01-01'::timestamp) AND r.status = 'approved' GROUP BY DATE_TRUNC('month', r.requested_at) ORDER BY month;",
+      "cited_tables": [
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.returns.return_id",
+        "retail.returns.requested_at",
+        "retail.returns.status",
+        "retail.returns.refund_amount"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_015",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "Which shoppers joined the loyalty program in the first half of 2024 and have made at least 3 purchases since enrolling?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH customer_orders AS (\n    SELECT\n        la.customer_id,\n        la.enrolled_at,\n        COUNT(so.order_id) AS order_count\n    FROM\n        retail.loyalty_accounts la\n    JOIN\n        retail.sales_orders so ON la.customer_id = so.customer_id\n    WHERE\n        la.enrolled_at BETWEEN '2024-01-01' AND '2024-06-30'\n        AND so.ordered_at >= la.enrolled_at\n    GROUP BY\n        la.customer_id, la.enrolled_at\n    HAVING\n        COUNT(so.order_id) >= 3\n)\nSELECT\n    customer_id,\n    enrolled_at,\n    order_count\nFROM\n    customer_orders;",
+      "cited_tables": [
+        "retail.loyalty_accounts",
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.loyalty_accounts.customer_id",
+        "retail.loyalty_accounts.enrolled_at",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.customer_id",
+        "retail.sales_orders.ordered_at"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_016",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "How has the number of failed payment attempts changed month over month during 2025?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('month', processed_at) AS month, COUNT(payment_id) AS failed_payment_count FROM retail.payments WHERE status = 'failed' AND processed_at BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY DATE_TRUNC('month', processed_at) ORDER BY month ASC;",
+      "cited_tables": [
+        "retail.payments"
+      ],
+      "cited_columns": [
+        "retail.payments.processed_at",
+        "retail.payments.payment_id",
+        "retail.payments.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_017",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "What is the year-over-year growth in the number of delivered orders for each state, comparing 2024 to 2025?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH delivered_orders_2024 AS (\n    SELECT\n        r.state_name,\n        COUNT(DISTINCT s.shipment_id) AS delivered_orders_count\n    FROM\n        retail.shipments s\n    JOIN\n        retail.sales_orders so ON s.order_id = so.order_id\n    JOIN\n        retail.customer_addresses ca ON so.shipping_address_id = ca.address_id\n    JOIN\n        retail.regions r ON ca.region_id = r.region_id\n    WHERE\n        s.status = 'delivered'\n        AND s.delivered_at BETWEEN '2024-01-01' AND '2024-12-31'\n    GROUP BY\n        r.state_name\n),\n\ndelivered_orders_2025 AS (\n    SELECT\n        r.state_name,\n        COUNT(DISTINCT s.shipment_id) AS delivered_orders_count\n    FROM\n        retail.shipments s\n    JOIN\n        retail.sales_orders so ON s.order_id = so.order_id\n    JOIN\n        retail.customer_addresses ca ON so.shipping_address_id = ca.address_id\n    JOIN\n        retail.regions r ON ca.region_id = r.region_id\n    WHERE\n        s.status = 'delivered'\n        AND s.delivered_at BETWEEN '2025-01-01' AND '2025-12-31'\n    GROUP BY\n        r.state_name\n)\n\nSELECT\n    d2024.state_name,\n    d2024.delivered_orders_count AS delivered_orders_count_2024,\n    d2025.delivered_orders_count AS delivered_orders_count_2025,\n    ROUND(\n        (\n            (d2025.delivered_orders_count - d2024.delivered_orders_count) * 100.0\n        ) / NULLIF(d2024.delivered_orders_count, 0),\n        2\n    ) AS year_over_year_growth\nFROM\n    delivered_orders_2024 d2024\nJOIN\n    delivered_orders_2025 d2025 ON d2024.state_name = d2025.state_name\nORDER BY\n    d2024.state_name ASC;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders",
+        "retail.customer_addresses",
+        "retail.regions"
+      ],
+      "cited_columns": [
+        "retail.shipments.status",
+        "retail.shipments.delivered_at",
+        "retail.shipments.shipment_id",
+        "retail.regions.state_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_018",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "How many days on average does it take for returned merchandise to be received after a return is requested, for returns submitted in 2025?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT AVG(EXTRACT(EPOCH FROM (received_at - requested_at)) / 86400) AS avg_days_to_receive FROM retail.returns WHERE requested_at BETWEEN '2025-01-01' AND '2025-12-31' AND received_at IS NOT NULL;",
+      "cited_tables": [
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.returns.requested_at",
+        "retail.returns.received_at"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_019",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "What is the average order value by day of the week for web channel orders placed in the last 6 months?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT EXTRACT(DOW FROM ordered_at) AS day_of_week, AVG(total_amount) AS avg_order_value FROM retail.sales_orders WHERE channel = 'web' AND ordered_at >= CURRENT_DATE - INTERVAL '6 months' GROUP BY EXTRACT(DOW FROM ordered_at) ORDER BY day_of_week ASC;",
+      "cited_tables": [
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.channel",
+        "retail.sales_orders.ordered_at",
+        "retail.sales_orders.total_amount"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_020",
+      "dataset": "retail",
+      "category": "date_period",
+      "question": "For each quarter of 2024, how many products were discontinued and what was their average list price?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('quarter', discontinued_on) AS quarter, COUNT(*) AS discontinued_products, AVG(list_price) AS average_list_price FROM retail.products WHERE discontinued_on BETWEEN '2024-01-01' AND '2024-12-31' GROUP BY DATE_TRUNC('quarter', discontinued_on) ORDER BY quarter;",
+      "cited_tables": [
+        "retail.products"
+      ],
+      "cited_columns": [
+        "retail.products.discontinued_on",
+        "retail.products.list_price"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_021",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "Which 10 shoppers have spent the most on delivered purchases overall, and what is their total spending?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(so.total_amount) AS total_spending FROM retail.sales_orders so JOIN retail.shipments s ON so.order_id = s.order_id JOIN retail.customers c ON so.customer_id = c.customer_id WHERE s.status = 'delivered' GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY total_spending DESC LIMIT 10;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.customers"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.customer_id",
+        "retail.sales_orders.total_amount",
+        "retail.shipments.order_id",
+        "retail.shipments.status",
+        "retail.customers.customer_id",
+        "retail.customers.first_name",
+        "retail.customers.last_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_022",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "What are the top 5 brands by total quantity of units sold in delivered orders?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT p.brand, SUM(oi.quantity) AS total_quantity FROM retail.order_items oi JOIN retail.sales_orders so ON oi.order_id = so.order_id JOIN retail.shipments s ON so.order_id = s.order_id JOIN retail.products p ON oi.product_id = p.product_id WHERE so.status = 'delivered' GROUP BY p.brand ORDER BY total_quantity DESC LIMIT 5;",
+      "cited_tables": [
+        "retail.order_items",
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.products"
+      ],
+      "cited_columns": [
+        "retail.order_items.quantity",
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.status",
+        "retail.shipments.order_id",
+        "retail.products.brand"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_023",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "Which 5 stores have the highest ratio of cancelled orders to total orders?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH order_counts AS (\n  SELECT\n    so.store_id,\n    COUNT(CASE WHEN so.status = 'cancelled' THEN 1 END) AS cancelled_orders,\n    COUNT(*) AS total_orders\n  FROM retail.sales_orders so\n  GROUP BY so.store_id\n)\nSELECT\n  s.store_name,\n  oc.cancelled_orders,\n  oc.total_orders,\n  ROUND((oc.cancelled_orders::numeric / NULLIF(oc.total_orders, 0)) * 100.0, 2) AS cancellation_percentage\nFROM order_counts oc\nJOIN retail.stores s ON oc.store_id = s.store_id\nORDER BY cancellation_percentage DESC\nLIMIT 5;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.stores"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.store_id",
+        "retail.sales_orders.status",
+        "retail.stores.store_id",
+        "retail.stores.store_name"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_024",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "What are the bottom 5 merchandise categories by total revenue from delivered orders?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT pc.category_name, SUM(oi.line_total) AS total_revenue FROM retail.shipments s JOIN retail.sales_orders so ON s.order_id = so.order_id JOIN retail.order_items oi ON so.order_id = oi.order_id JOIN retail.products p ON oi.product_id = p.product_id JOIN retail.product_categories pc ON p.category_id = pc.category_id WHERE s.status = 'delivered' GROUP BY pc.category_name ORDER BY total_revenue ASC LIMIT 5;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders",
+        "retail.order_items",
+        "retail.products",
+        "retail.product_categories"
+      ],
+      "cited_columns": [
+        "retail.shipments.status",
+        "retail.shipments.order_id",
+        "retail.sales_orders.order_id",
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.order_items.line_total",
+        "retail.products.product_id",
+        "retail.products.category_id",
+        "retail.product_categories.category_id",
+        "retail.product_categories.category_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_025",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "Which 10 products have the highest gross margin percentage, calculated as the difference between list price and unit cost divided by list price?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT product_name, brand, (list_price - unit_cost) / list_price AS gross_margin_percentage FROM retail.products ORDER BY gross_margin_percentage DESC LIMIT 10;",
+      "cited_tables": [
+        "retail.products"
+      ],
+      "cited_columns": [
+        "retail.products.product_name",
+        "retail.products.brand",
+        "retail.products.list_price",
+        "retail.products.unit_cost"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_026",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "Rank the states by their average order value for delivered purchases and show the top 10.",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT r.state_name, AVG(so.total_amount) AS avg_order_value FROM retail.sales_orders so JOIN retail.shipments s ON so.order_id = s.order_id JOIN retail.customer_addresses ca ON so.shipping_address_id = ca.address_id JOIN retail.regions r ON ca.region_id = r.region_id WHERE s.status = 'delivered' GROUP BY r.state_name ORDER BY avg_order_value DESC LIMIT 10;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.customer_addresses",
+        "retail.regions"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.total_amount",
+        "retail.shipments.order_id",
+        "retail.shipments.status",
+        "retail.sales_orders.shipping_address_id",
+        "retail.customer_addresses.address_id",
+        "retail.customer_addresses.region_id",
+        "retail.regions.region_id",
+        "retail.regions.state_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_027",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "Which 5 suppliers have the longest average lead time, and how many active products does each supply?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.supplier_name, AVG(s.lead_time_days) AS avg_lead_time, COUNT(p.product_id) AS active_product_count FROM retail.suppliers s JOIN retail.products p ON s.supplier_id = p.supplier_id WHERE p.active = true GROUP BY s.supplier_id, s.supplier_name ORDER BY avg_lead_time DESC LIMIT 5;",
+      "cited_tables": [
+        "retail.suppliers",
+        "retail.products"
+      ],
+      "cited_columns": [
+        "retail.suppliers.supplier_name",
+        "retail.suppliers.lead_time_days",
+        "retail.products.product_id",
+        "retail.products.active"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_028",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "Among loyalty members, which top 5 platinum-tier customers have the highest total spending on delivered orders?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.customer_id, c.first_name, c.last_name, SUM(oi.line_total) AS total_spending FROM retail.loyalty_accounts la JOIN retail.customers c ON la.customer_id = c.customer_id JOIN retail.sales_orders so ON c.customer_id = so.customer_id JOIN retail.order_items oi ON so.order_id = oi.order_id WHERE la.tier = 'platinum' AND so.status = 'delivered' GROUP BY c.customer_id, c.first_name, c.last_name ORDER BY total_spending DESC LIMIT 5;",
+      "cited_tables": [
+        "retail.loyalty_accounts",
+        "retail.customers",
+        "retail.sales_orders",
+        "retail.order_items"
+      ],
+      "cited_columns": [
+        "retail.loyalty_accounts.tier",
+        "retail.sales_orders.status",
+        "retail.order_items.line_total"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_029",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "Which 10 products have been returned most frequently, and what is the most common return reason for each?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH most_common_return_reason AS (\n  SELECT\n    r.order_item_id,\n    r.return_reason,\n    COUNT(*) AS reason_count,\n    ROW_NUMBER() OVER (PARTITION BY r.order_item_id ORDER BY COUNT(*) DESC) AS rank\n  FROM\n    retail.returns r\n  GROUP BY\n    r.order_item_id, r.return_reason\n)\nSELECT\n  p.product_name,\n  COUNT(DISTINCT r.return_id) AS return_count,\n  mcrr.return_reason AS most_common_return_reason\nFROM\n  retail.products p\nJOIN\n  retail.order_items oi ON p.product_id = oi.product_id\nJOIN\n  retail.returns r ON oi.order_item_id = r.order_item_id\nJOIN\n  most_common_return_reason mcrr ON r.order_item_id = mcrr.order_item_id AND mcrr.rank = 1\nGROUP BY\n  p.product_name, mcrr.return_reason\nORDER BY\n  return_count DESC\nLIMIT 10;",
+      "cited_tables": [
+        "retail.products",
+        "retail.order_items",
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.products.product_name",
+        "retail.returns.return_id",
+        "retail.returns.return_reason"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_030",
+      "dataset": "retail",
+      "category": "ranking",
+      "question": "What are the top 5 store locations by the number of distinct employees currently working there?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.store_name, COUNT(DISTINCT e.employee_id) AS distinct_employee_count FROM retail.stores s JOIN retail.employees e ON s.store_id = e.store_id WHERE e.active = true GROUP BY s.store_name ORDER BY distinct_employee_count DESC LIMIT 5;",
+      "cited_tables": [
+        "retail.stores",
+        "retail.employees"
+      ],
+      "cited_columns": [
+        "retail.stores.store_name",
+        "retail.employees.employee_id",
+        "retail.employees.store_id",
+        "retail.employees.active"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_031",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "How many orders currently have a payment failure status, and what is their total charged amount, broken down by payment method?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT p.payment_method, COUNT(DISTINCT p.order_id) AS order_count, SUM(p.amount) AS total_charged_amount FROM retail.payments p JOIN retail.sales_orders o ON p.order_id = o.order_id WHERE p.status = 'failed' GROUP BY p.payment_method;",
+      "cited_tables": [
+        "retail.payments",
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.payments.payment_method",
+        "retail.payments.order_id",
+        "retail.payments.status",
+        "retail.payments.amount"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_032",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "What percentage of all shipments experienced a delivery failure or were returned to sender?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT (COUNT(DISTINCT da.delivery_attempt_id) * 100.0 / NULLIF(COUNT(DISTINCT s.shipment_id), 0)) AS percentage_failed FROM logistics.shipments s LEFT JOIN logistics.delivery_attempts da ON s.shipment_id = da.shipment_id WHERE da.attempt_status IN ('address_issue', 'damaged', 'recipient_unavailable', 'refused')",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.delivery_attempts"
+      ],
+      "cited_columns": [
+        "logistics.shipments.shipment_id",
+        "logistics.delivery_attempts.shipment_id",
+        "logistics.delivery_attempts.attempt_status",
+        "logistics.delivery_attempts.delivery_attempt_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_033",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "How many return requests are still pending without being received, and what is the average time since they were requested?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(return_id) AS pending_return_count, AVG(EXTRACT(EPOCH FROM (CURRENT_TIMESTAMP - requested_at))) AS avg_time_since_requested FROM retail.returns WHERE status = 'requested' AND received_at IS NULL;",
+      "cited_tables": [
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.returns.return_id",
+        "retail.returns.requested_at",
+        "retail.returns.status",
+        "retail.returns.received_at"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_034",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "Which shoppers have had their accounts blocked, and how many past orders did each of those blocked patrons place before being blocked?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.customer_id, c.customer_number, c.first_name, c.last_name, c.email, COUNT(so.order_id) AS order_count FROM retail.customers c JOIN retail.sales_orders so ON c.customer_id = so.customer_id WHERE c.status = 'blocked' GROUP BY c.customer_id, c.customer_number, c.first_name, c.last_name, c.email ORDER BY order_count DESC;",
+      "cited_tables": [
+        "retail.customers",
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.customers.customer_id",
+        "retail.customers.customer_number",
+        "retail.customers.first_name",
+        "retail.customers.last_name",
+        "retail.customers.email",
+        "retail.customers.status",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.customer_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_035",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "How many customers who registered do not have a phone number on file, and of those, how many have placed at least one order?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH customers_without_phone AS (\n  SELECT DISTINCT c.customer_id\n  FROM retail.customers c\n  WHERE c.phone IS NULL\n)\nSELECT\n  COUNT(DISTINCT cwp.customer_id) AS total_customers_without_phone,\n  COUNT(DISTINCT CASE WHEN so.order_id IS NOT NULL THEN cwp.customer_id END) AS customers_with_orders\nFROM customers_without_phone cwp\nLEFT JOIN retail.sales_orders so ON cwp.customer_id = so.customer_id;",
+      "cited_tables": [
+        "retail.customers",
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.customers.customer_id",
+        "retail.customers.phone",
+        "retail.sales_orders.customer_id",
+        "retail.sales_orders.order_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_036",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "What fraction of all payment attempts have failed, grouped by the failure reason code?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT failure_reason, COUNT(*) AS total_payment_attempts, COUNT(*) FILTER (WHERE attempt_status != 'delivered') AS failed_payment_attempts, COUNT(*) FILTER (WHERE attempt_status != 'delivered') * 1.0 / COUNT(*) AS failure_fraction FROM logistics.delivery_attempts WHERE attempt_status != 'delivered' GROUP BY failure_reason ORDER BY failure_fraction DESC;",
+      "cited_tables": [
+        "logistics.delivery_attempts"
+      ],
+      "cited_columns": [
+        "logistics.delivery_attempts.failure_reason",
+        "logistics.delivery_attempts.attempt_status",
+        "logistics.delivery_attempts.delivery_attempt_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_037",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "How many loyalty accounts have no recorded last activity date, and what tier are those dormant accounts in?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(*) AS count, tier FROM retail.loyalty_accounts WHERE last_activity_at IS NULL GROUP BY tier;",
+      "cited_tables": [
+        "retail.loyalty_accounts"
+      ],
+      "cited_columns": [
+        "retail.loyalty_accounts.last_activity_at",
+        "retail.loyalty_accounts.tier"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_038",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "List all rejected return requests along with the original order total, the product name, and the buyer's name.",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT r.return_id, r.return_number, r.return_reason, r.status, r.requested_at, r.received_at, r.refund_amount, so.total_amount AS order_total, p.product_name, c.customer_name AS buyer_name FROM retail.returns r JOIN retail.order_items oi ON r.order_item_id = oi.order_item_id JOIN retail.sales_orders so ON oi.order_id = so.order_id JOIN retail.products p ON oi.product_id = p.product_id JOIN retail.customers c ON so.customer_id = c.customer_id WHERE r.status = 'rejected';",
+      "cited_tables": [
+        "retail.returns",
+        "retail.order_items",
+        "retail.sales_orders",
+        "retail.products",
+        "retail.customers"
+      ],
+      "cited_columns": [
+        "retail.returns.return_id",
+        "retail.returns.return_number",
+        "retail.returns.return_reason",
+        "retail.returns.status",
+        "retail.returns.requested_at",
+        "retail.returns.received_at",
+        "retail.returns.refund_amount",
+        "retail.sales_orders.total_amount",
+        "retail.products.product_name",
+        "retail.customers.customer_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_039",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "Which stores have had shipments that were cancelled after the label was created, and how many such cancellations occurred per store?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.store_name, COUNT(DISTINCT sh.shipment_id) AS cancellation_count FROM retail.shipments sh JOIN retail.sales_orders so ON sh.order_id = so.order_id JOIN retail.stores s ON so.store_id = s.store_id WHERE sh.status = 'cancelled' AND so.cancelled_at > (SELECT MAX(shipped_at) FROM retail.shipments WHERE order_id = sh.order_id) GROUP BY s.store_name ORDER BY cancellation_count DESC;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders",
+        "retail.stores"
+      ],
+      "cited_columns": [
+        "retail.shipments.status",
+        "retail.shipments.shipment_id",
+        "retail.shipments.order_id",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.store_id",
+        "retail.sales_orders.cancelled_at",
+        "retail.stores.store_id",
+        "retail.stores.store_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_040",
+      "dataset": "retail",
+      "category": "status_failure",
+      "question": "How many corporate employees have no assigned home store, and what are their job titles?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(*) AS count, job_title FROM retail.employees WHERE store_id IS NULL GROUP BY job_title;",
+      "cited_tables": [
+        "retail.employees"
+      ],
+      "cited_columns": [
+        "retail.employees.store_id",
+        "retail.employees.job_title"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_041",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "For each state, what is the total revenue from delivered web and mobile orders placed by loyalty members, broken down by loyalty tier?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT r.state_name, la.tier, SUM(so.total_amount) AS total_revenue FROM retail.loyalty_accounts la JOIN retail.customers c ON la.customer_id = c.customer_id JOIN retail.sales_orders so ON c.customer_id = so.customer_id JOIN retail.shipments s ON so.order_id = s.order_id JOIN retail.customer_addresses ca ON so.shipping_address_id = ca.address_id JOIN retail.regions r ON ca.region_id = r.region_id WHERE so.channel IN ('web', 'mobile') AND s.status = 'delivered' GROUP BY r.state_name, la.tier ORDER BY r.state_name, la.tier;",
+      "cited_tables": [
+        "retail.loyalty_accounts",
+        "retail.customers",
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.customer_addresses",
+        "retail.regions"
+      ],
+      "cited_columns": [
+        "retail.loyalty_accounts.customer_id",
+        "retail.loyalty_accounts.tier",
+        "retail.customers.customer_id",
+        "retail.sales_orders.customer_id",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.shipping_address_id",
+        "retail.sales_orders.channel",
+        "retail.sales_orders.total_amount",
+        "retail.shipments.order_id",
+        "retail.shipments.status",
+        "retail.customer_addresses.address_id",
+        "retail.customer_addresses.region_id",
+        "retail.regions.region_id",
+        "retail.regions.state_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_042",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "Which merchandise departments have the highest return rate as a percentage of delivered order lines, considering only products supplied by active suppliers?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH delivered_order_lines AS (\n    SELECT\n        oi.order_item_id,\n        oi.product_id,\n        oi.quantity,\n        p.category_id,\n        pc.category_name\n    FROM\n        retail.order_items oi\n    JOIN\n        retail.products p ON oi.product_id = p.product_id\n    JOIN\n        retail.product_categories pc ON p.category_id = pc.category_id\n    JOIN\n        retail.sales_orders so ON oi.order_id = so.order_id\n    JOIN\n        retail.shipments s ON so.order_id = s.order_id\n    WHERE\n        s.delivered_at IS NOT NULL\n        AND p.supplier_id IN (\n            SELECT supplier_id FROM retail.suppliers WHERE active = TRUE\n        )\n),\nreturned_order_lines AS (\n    SELECT\n        r.order_item_id,\n        COUNT(*) AS return_count\n    FROM\n        retail.returns r\n    GROUP BY\n        r.order_item_id\n)\nSELECT\n    dol.category_name,\n    SUM(dol.quantity) AS total_delivered_quantity,\n    COALESCE(SUM(rol.return_count), 0) AS total_return_count,\n    (COALESCE(SUM(rol.return_count), 0) * 100.0 / NULLIF(SUM(dol.quantity), 0)) AS return_rate_percentage\nFROM\n    delivered_order_lines dol\nLEFT JOIN\n    returned_order_lines rol ON dol.order_item_id = rol.order_item_id\nGROUP BY\n    dol.category_name\nORDER BY\n    return_rate_percentage DESC;",
+      "cited_tables": [
+        "retail.order_items",
+        "retail.products",
+        "retail.product_categories",
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.suppliers",
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.order_items.order_item_id",
+        "retail.order_items.product_id",
+        "retail.order_items.quantity",
+        "retail.products.category_id",
+        "retail.products.supplier_id",
+        "retail.product_categories.category_name",
+        "retail.sales_orders.order_id",
+        "retail.shipments.delivered_at",
+        "retail.suppliers.active",
+        "retail.returns.order_item_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_043",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "For each store in California, what is the total value of items sold from products whose parent merchandise category is Electronics, for delivered orders only?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.store_id, SUM(oi.line_total) AS total_value FROM retail.stores s JOIN retail.sales_orders so ON s.store_id = so.store_id JOIN retail.order_items oi ON so.order_id = oi.order_id JOIN retail.products p ON oi.product_id = p.product_id JOIN retail.product_categories pc ON p.category_id = pc.category_id WHERE s.state = 'CA' AND so.status = 'delivered' AND pc.category_name = 'Electronics' GROUP BY s.store_id;",
+      "cited_tables": [
+        "retail.stores",
+        "retail.sales_orders",
+        "retail.order_items",
+        "retail.products",
+        "retail.product_categories"
+      ],
+      "cited_columns": [
+        "retail.stores.store_id",
+        "retail.stores.state",
+        "retail.sales_orders.store_id",
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.status",
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.order_items.line_total",
+        "retail.products.product_id",
+        "retail.products.category_id",
+        "retail.product_categories.category_id",
+        "retail.product_categories.category_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "retail_044",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "Which employees manage other staff members, and for each manager, what is the total delivered order revenue at their assigned store?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT e.employee_id, e.first_name, e.last_name, SUM(so.total_amount) AS total_delivered_order_revenue FROM retail.employees e JOIN retail.stores s ON e.store_id = s.store_id JOIN retail.sales_orders so ON s.store_id = so.store_id WHERE e.manager_employee_id IS NOT NULL AND so.status = 'delivered' GROUP BY e.employee_id, e.first_name, e.last_name;",
+      "cited_tables": [
+        "retail.employees",
+        "retail.stores",
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.employees.employee_id",
+        "retail.employees.first_name",
+        "retail.employees.last_name",
+        "retail.employees.manager_employee_id",
+        "retail.employees.store_id",
+        "retail.stores.store_id",
+        "retail.sales_orders.store_id",
+        "retail.sales_orders.status",
+        "retail.sales_orders.total_amount"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_045",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "For each brand, what percentage of delivered orders had a late delivery, where the shipment arrived after its estimated delivery date?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH brand_deliveries AS (\n  SELECT\n    p.brand,\n    COUNT(DISTINCT s.order_id) AS total_delivered_orders,\n    SUM(CASE WHEN s.delivered_at > s.estimated_delivery_date THEN 1 ELSE 0 END) AS late_deliveries\n  FROM\n    retail.shipments s\n  JOIN\n    retail.sales_orders so ON s.order_id = so.order_id\n  JOIN\n    retail.order_items oi ON so.order_id = oi.order_id\n  JOIN\n    retail.products p ON oi.product_id = p.product_id\n  WHERE\n    s.status = 'delivered'\n    AND s.delivered_at IS NOT NULL\n    AND s.estimated_delivery_date IS NOT NULL\n  GROUP BY\n    p.brand\n)\nSELECT\n  brand,\n  ROUND((late_deliveries * 100.0 / NULLIF(total_delivered_orders, 0)), 2) AS late_delivery_percentage\nFROM\n  brand_deliveries\nORDER BY\n  brand;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders",
+        "retail.order_items",
+        "retail.products"
+      ],
+      "cited_columns": [
+        "retail.shipments.status",
+        "retail.shipments.delivered_at",
+        "retail.shipments.estimated_delivery_date",
+        "retail.shipments.order_id",
+        "retail.sales_orders.order_id",
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.products.product_id",
+        "retail.products.brand"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_047",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "For each store, show the number of active employees, the total on-hand inventory value calculated as quantity times list price, and the total delivered order revenue for 2025.",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH active_employees AS (\n    SELECT store_id, COUNT(*) AS active_employee_count\n    FROM retail.employees\n    WHERE active = TRUE\n    GROUP BY store_id\n),\n\ninventory_value AS (\n    SELECT i.store_id, SUM(i.quantity_on_hand * p.list_price) AS total_inventory_value\n    FROM retail.inventory_stock i\n    JOIN retail.products p ON i.product_id = p.product_id\n    GROUP BY i.store_id\n),\n\ndelivered_orders AS (\n    SELECT so.store_id, SUM(oi.quantity * oi.unit_price) AS total_delivered_revenue\n    FROM retail.sales_orders so\n    JOIN retail.order_items oi ON so.order_id = oi.order_id\n    WHERE so.status = 'delivered'\n    AND EXTRACT(YEAR FROM so.ordered_at) = 2025\n    GROUP BY so.store_id\n)\n\nSELECT s.store_id, s.store_name, ae.active_employee_count, iv.total_inventory_value, do.total_delivered_revenue\nFROM retail.stores s\nLEFT JOIN active_employees ae ON s.store_id = ae.store_id\nLEFT JOIN inventory_value iv ON s.store_id = iv.store_id\nLEFT JOIN delivered_orders do ON s.store_id = do.store_id;",
+      "cited_tables": [
+        "retail.stores",
+        "retail.employees",
+        "retail.inventory_stock",
+        "retail.products",
+        "retail.sales_orders",
+        "retail.order_items"
+      ],
+      "cited_columns": [
+        "retail.stores.store_id",
+        "retail.stores.store_name",
+        "retail.employees.store_id",
+        "retail.employees.active",
+        "retail.inventory_stock.store_id",
+        "retail.inventory_stock.quantity_on_hand",
+        "retail.inventory_stock.product_id",
+        "retail.products.product_id",
+        "retail.products.list_price",
+        "retail.sales_orders.store_id",
+        "retail.sales_orders.status",
+        "retail.sales_orders.ordered_at",
+        "retail.order_items.order_id",
+        "retail.order_items.quantity",
+        "retail.order_items.unit_price"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "retail_048",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "Which active shoppers have placed orders across more than one sales channel, received at least one refund, and are enrolled in the loyalty program?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.customer_id, c.customer_number, c.first_name, c.last_name, c.email FROM retail.loyalty_accounts la JOIN retail.customers c ON la.customer_id = c.customer_id JOIN retail.sales_orders so ON c.customer_id = so.customer_id JOIN retail.order_items oi ON so.order_id = oi.order_id JOIN retail.returns r ON oi.order_item_id = r.order_item_id WHERE la.active = true AND c.status = 'active' GROUP BY c.customer_id, c.customer_number, c.first_name, c.last_name, c.email HAVING COUNT(DISTINCT so.channel) > 1 AND COUNT(r.return_id) > 0 ORDER BY c.last_name ASC, c.first_name ASC;",
+      "cited_tables": [
+        "retail.loyalty_accounts",
+        "retail.customers",
+        "retail.sales_orders",
+        "retail.order_items",
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.loyalty_accounts.active",
+        "retail.customers.status",
+        "retail.customers.customer_id",
+        "retail.customers.customer_number",
+        "retail.customers.first_name",
+        "retail.customers.last_name",
+        "retail.customers.email",
+        "retail.sales_orders.channel",
+        "retail.returns.return_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_049",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "For suppliers whose products have been returned with a reason of damaged, what is the average lead time and how many distinct products of theirs were returned as damaged?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.supplier_name, AVG(s.lead_time_days) AS avg_lead_time, COUNT(DISTINCT p.product_id) AS distinct_products_returned FROM retail.suppliers s JOIN retail.products p ON s.supplier_id = p.supplier_id JOIN retail.order_items oi ON p.product_id = oi.product_id JOIN retail.returns r ON oi.order_item_id = r.order_item_id WHERE r.return_reason = 'damaged' GROUP BY s.supplier_id, s.supplier_name;",
+      "cited_tables": [
+        "retail.suppliers",
+        "retail.products",
+        "retail.order_items",
+        "retail.returns"
+      ],
+      "cited_columns": [
+        "retail.suppliers.supplier_name",
+        "retail.suppliers.lead_time_days",
+        "retail.products.product_id",
+        "retail.order_items.order_item_id",
+        "retail.returns.return_reason"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "retail_050",
+      "dataset": "retail",
+      "category": "advanced_multi_hop",
+      "question": "What is the total tax collected per state for delivered orders where the buyer's shipping address is in a different state than the store that processed the order?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT r.state_name, SUM(so.tax_amount) AS total_tax FROM retail.sales_orders so JOIN retail.shipments s ON so.order_id = s.order_id JOIN retail.customer_addresses ca ON so.shipping_address_id = ca.address_id JOIN retail.regions r ON ca.region_id = r.region_id JOIN retail.stores st ON so.store_id = st.store_id WHERE s.status = 'delivered' AND so.status = 'delivered' AND r.region_id != st.region_id GROUP BY r.state_name;",
+      "cited_tables": [
+        "retail.sales_orders",
+        "retail.shipments",
+        "retail.customer_addresses",
+        "retail.regions",
+        "retail.stores"
+      ],
+      "cited_columns": [
+        "retail.sales_orders.order_id",
+        "retail.sales_orders.shipping_address_id",
+        "retail.sales_orders.status",
+        "retail.sales_orders.tax_amount",
+        "retail.shipments.order_id",
+        "retail.shipments.status",
+        "retail.customer_addresses.address_id",
+        "retail.customer_addresses.region_id",
+        "retail.regions.region_id",
+        "retail.regions.state_name",
+        "retail.stores.store_id",
+        "retail.stores.region_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_001",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "What is the total scholarship funding disbursed per academic year, grouped by degree level of the associated program?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.academic_year, p.degree_level, SUM(s.award_amount) AS total_funding FROM university.scholarships s JOIN university.programs p ON s.program_id = p.program_id WHERE s.status = 'disbursed' GROUP BY s.academic_year, p.degree_level;",
+      "cited_tables": [
+        "university.scholarships",
+        "university.programs"
+      ],
+      "cited_columns": [
+        "university.scholarships.academic_year",
+        "university.scholarships.program_id",
+        "university.scholarships.award_amount",
+        "university.scholarships.status",
+        "university.programs.degree_level"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_002",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "How many course sections are offered per campus per term, and what is the average section capacity?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.campus_name, s.term_id, COUNT(s.section_id) AS section_count, AVG(s.capacity) AS avg_capacity FROM university.sections s JOIN university.buildings b ON s.building_id = b.building_id JOIN university.campuses c ON b.campus_id = c.campus_id GROUP BY c.campus_name, s.term_id;",
+      "cited_tables": [
+        "university.sections",
+        "university.buildings",
+        "university.campuses"
+      ],
+      "cited_columns": [
+        "university.sections.section_id",
+        "university.sections.term_id",
+        "university.sections.capacity",
+        "university.buildings.building_id",
+        "university.campuses.campus_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_003",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "For each academic department, what is the total annual salary expenditure for active faculty?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, SUM(f.annual_salary) AS total_annual_salary FROM university.faculty f JOIN university.departments d ON f.department_id = d.department_id WHERE f.active = true GROUP BY d.department_name;",
+      "cited_tables": [
+        "university.faculty",
+        "university.departments"
+      ],
+      "cited_columns": [
+        "university.faculty.department_id",
+        "university.faculty.annual_salary",
+        "university.faculty.active",
+        "university.departments.department_id",
+        "university.departments.department_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_004",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "What is the average assignment score by assignment type across all graded submissions?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT a.assignment_type, AVG(s.score) AS avg_score FROM university.assignments a JOIN university.assignment_submissions s ON a.assignment_id = s.assignment_id WHERE s.status = 'graded' GROUP BY a.assignment_type ORDER BY a.assignment_type ASC;",
+      "cited_tables": [
+        "university.assignments",
+        "university.assignment_submissions"
+      ],
+      "cited_columns": [
+        "university.assignments.assignment_type",
+        "university.assignment_submissions.assignment_id",
+        "university.assignment_submissions.score",
+        "university.assignment_submissions.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_005",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "How many students are enrolled in each degree program, grouped by degree level, for currently active students only?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT p.degree_level, p.program_name, COUNT(s.student_id) AS student_count FROM university.students s JOIN university.programs p ON s.declared_program_id = p.program_id WHERE s.academic_status = 'active' GROUP BY p.degree_level, p.program_name ORDER BY p.degree_level ASC, p.program_name ASC;",
+      "cited_tables": [
+        "university.students",
+        "university.programs"
+      ],
+      "cited_columns": [
+        "university.students.declared_program_id",
+        "university.students.academic_status",
+        "university.students.student_id",
+        "university.programs.degree_level",
+        "university.programs.program_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_006",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "What is the total number of completed credit hours earned by students in each department, based on completed enrollments?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, SUM(c.credits) AS total_credit_hours FROM university.enrollments e JOIN university.students s ON e.student_id = s.student_id JOIN university.programs p ON s.declared_program_id = p.program_id JOIN university.departments d ON p.department_id = d.department_id JOIN university.sections sec ON e.section_id = sec.section_id JOIN university.courses c ON sec.course_id = c.course_id WHERE e.status = 'completed' GROUP BY d.department_name;",
+      "cited_tables": [
+        "university.enrollments",
+        "university.students",
+        "university.programs",
+        "university.departments",
+        "university.sections",
+        "university.courses"
+      ],
+      "cited_columns": [
+        "university.enrollments.student_id",
+        "university.enrollments.section_id",
+        "university.enrollments.status",
+        "university.students.declared_program_id",
+        "university.programs.department_id",
+        "university.departments.department_name",
+        "university.sections.course_id",
+        "university.courses.credits"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "university_007",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "For each campus, how many buildings of each type are active, and what is the total building capacity?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.campus_name, b.building_type, COUNT(b.building_id) AS active_buildings_count, SUM(b.capacity) AS total_capacity FROM university.buildings b JOIN university.campuses c ON b.campus_id = c.campus_id WHERE b.active = true GROUP BY c.campus_name, b.building_type;",
+      "cited_tables": [
+        "university.buildings",
+        "university.campuses"
+      ],
+      "cited_columns": [
+        "university.buildings.campus_id",
+        "university.buildings.building_type",
+        "university.buildings.active",
+        "university.buildings.capacity",
+        "university.campuses.campus_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_008",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "What is the average budget per department, grouped by campus, for departments that have at least one active program?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.campus_name, d.department_name, AVG(d.budget_amount) AS avg_budget FROM university.departments d JOIN university.campuses c ON d.campus_id = c.campus_id JOIN university.programs p ON d.department_id = p.department_id WHERE p.active = true GROUP BY c.campus_name, d.department_name;",
+      "cited_tables": [
+        "university.departments",
+        "university.campuses",
+        "university.programs"
+      ],
+      "cited_columns": [
+        "university.departments.campus_id",
+        "university.departments.department_id",
+        "university.departments.department_name",
+        "university.departments.budget_amount",
+        "university.campuses.campus_id",
+        "university.campuses.campus_name",
+        "university.programs.department_id",
+        "university.programs.active"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_009",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "How many course prerequisites exist per department, and which departments have the most prerequisite requirements?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, COUNT(cp.course_id) AS prerequisite_count FROM university.course_prerequisites cp JOIN university.courses c ON cp.course_id = c.course_id JOIN university.departments d ON c.department_id = d.department_id GROUP BY d.department_name ORDER BY prerequisite_count DESC LIMIT 10;",
+      "cited_tables": [
+        "university.course_prerequisites",
+        "university.courses",
+        "university.departments"
+      ],
+      "cited_columns": [
+        "university.course_prerequisites.course_id",
+        "university.courses.course_id",
+        "university.courses.department_id",
+        "university.departments.department_id",
+        "university.departments.department_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_010",
+      "dataset": "university",
+      "category": "aggregation",
+      "question": "For each faculty rank, what is the average annual salary and how many instructors hold that rank across all departments?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT rank, AVG(annual_salary) AS average_annual_salary, COUNT(faculty_id) AS instructor_count FROM university.faculty GROUP BY rank;",
+      "cited_tables": [
+        "university.faculty"
+      ],
+      "cited_columns": [
+        "university.faculty.rank",
+        "university.faculty.annual_salary",
+        "university.faculty.faculty_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_011",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "How many new students were admitted each academic term over the past three years?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT t.term_name, COUNT(s.student_id) AS count FROM university.students s JOIN university.enrollments e ON s.student_id = e.student_id JOIN university.sections sec ON e.section_id = sec.section_id JOIN university.terms t ON sec.term_id = t.term_id WHERE s.admitted_on >= CURRENT_DATE - INTERVAL '3 years' GROUP BY t.term_name ORDER BY t.term_name ASC;",
+      "cited_tables": [
+        "university.students",
+        "university.enrollments",
+        "university.sections",
+        "university.terms"
+      ],
+      "cited_columns": [
+        "university.students.student_id",
+        "university.students.admitted_on",
+        "university.enrollments.student_id",
+        "university.enrollments.section_id",
+        "university.sections.section_id",
+        "university.sections.term_id",
+        "university.terms.term_id",
+        "university.terms.term_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "university_012",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "What is the term-over-term trend in total enrollment count for the Fall terms from 2023 through 2026?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT t.term_name, COUNT(e.enrollment_id) AS total_enrollment FROM university.terms t JOIN university.sections s ON t.term_id = s.term_id JOIN university.enrollments e ON s.section_id = e.section_id WHERE t.term_code IN ('2023-FA', '2024-FA', '2025-FA', '2026-FA') GROUP BY t.term_name ORDER BY t.term_name ASC;",
+      "cited_tables": [
+        "university.terms",
+        "university.sections",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.terms.term_name",
+        "university.terms.term_id",
+        "university.terms.term_code",
+        "university.sections.term_id",
+        "university.sections.section_id",
+        "university.enrollments.section_id",
+        "university.enrollments.enrollment_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_013",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "How many assignments were due each month in the 2024-25 academic year, broken down by assignment type?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('month', a.due_at) AS month, a.assignment_type, COUNT(a.assignment_id) AS assignment_count FROM university.assignments a JOIN university.sections s ON a.section_id = s.section_id JOIN university.terms t ON s.term_id = t.term_id WHERE t.term_code IN ('2024FA', '2025SP') GROUP BY DATE_TRUNC('month', a.due_at), a.assignment_type ORDER BY DATE_TRUNC('month', a.due_at), a.assignment_type;",
+      "cited_tables": [
+        "university.assignments",
+        "university.sections",
+        "university.terms"
+      ],
+      "cited_columns": [
+        "university.assignments.due_at",
+        "university.assignments.assignment_type",
+        "university.assignments.assignment_id",
+        "university.sections.section_id",
+        "university.sections.term_id",
+        "university.terms.term_id",
+        "university.terms.term_code"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_014",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "What is the average time between when a student submits an assignment and when it is graded, for submissions in the Fall 2024 term?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT AVG(graded_at - submitted_at) AS average_time_to_grade FROM (SELECT asub.submitted_at, asub.graded_at FROM university.assignment_submissions asub JOIN university.assignments a ON asub.assignment_id = a.assignment_id JOIN university.sections s ON a.section_id = s.section_id JOIN university.terms t ON s.term_id = t.term_id WHERE t.term_name = 'Fall 2024' AND asub.submitted_at IS NOT NULL AND asub.graded_at IS NOT NULL) AS submission_times;",
+      "cited_tables": [
+        "university.assignment_submissions",
+        "university.assignments",
+        "university.sections",
+        "university.terms"
+      ],
+      "cited_columns": [
+        "university.assignment_submissions.submitted_at",
+        "university.assignment_submissions.graded_at",
+        "university.assignments.assignment_id",
+        "university.sections.section_id",
+        "university.terms.term_id",
+        "university.terms.term_name"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_015",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "For each academic year, what is the total scholarship award amount offered versus the amount actually disbursed?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH offered_scholarships AS (\n  SELECT academic_year, SUM(award_amount) AS total_offered\n  FROM university.scholarships\n  WHERE status = 'offered'\n  GROUP BY academic_year\n),\n\ndisbursed_scholarships AS (\n  SELECT academic_year, SUM(award_amount) AS total_disbursed\n  FROM university.scholarships\n  WHERE status = 'disbursed'\n  GROUP BY academic_year\n)\n\nSELECT o.academic_year, o.total_offered, d.total_disbursed,\n       o.total_offered / NULLIF(d.total_disbursed, 0) AS offered_vs_disbursed\nFROM offered_scholarships o\nJOIN disbursed_scholarships d ON o.academic_year = d.academic_year\nORDER BY o.academic_year ASC;",
+      "cited_tables": [
+        "university.scholarships"
+      ],
+      "cited_columns": [
+        "university.scholarships.academic_year",
+        "university.scholarships.award_amount",
+        "university.scholarships.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_016",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "How many faculty members were hired each year over the past 5 years, grouped by department?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT EXTRACT(YEAR FROM f.hired_on) AS year, d.department_name, COUNT(f.faculty_id) AS faculty_count FROM university.faculty f JOIN university.departments d ON f.department_id = d.department_id WHERE f.hired_on >= CURRENT_DATE - INTERVAL '5 years' GROUP BY EXTRACT(YEAR FROM f.hired_on), d.department_name ORDER BY year, d.department_name;",
+      "cited_tables": [
+        "university.faculty",
+        "university.departments"
+      ],
+      "cited_columns": [
+        "university.faculty.hired_on",
+        "university.faculty.faculty_id",
+        "university.departments.department_name"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_017",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "What is the withdrawal rate by term for all terms in the 2024-25 academic year?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH term_enrollments AS (\n  SELECT\n    t.term_id,\n    t.term_name,\n    COUNT(DISTINCT e.student_id) AS total_enrollments,\n    COUNT(DISTINCT CASE WHEN e.status = 'withdrawn' THEN e.student_id END) AS withdrawn_enrollments\n  FROM university.terms t\n  JOIN university.sections s ON t.term_id = s.term_id\n  JOIN university.enrollments e ON s.section_id = e.section_id\n  WHERE t.term_code LIKE '2024-%'\n  GROUP BY t.term_id, t.term_name\n)\nSELECT\n  term_id,\n  term_name,\n  total_enrollments,\n  withdrawn_enrollments,\n  ROUND((withdrawn_enrollments * 100.0 / NULLIF(total_enrollments, 0)), 2) AS withdrawal_rate\nFROM term_enrollments\nORDER BY term_id;",
+      "cited_tables": [
+        "university.terms",
+        "university.sections",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.terms.term_id",
+        "university.terms.term_name",
+        "university.terms.term_code",
+        "university.sections.term_id",
+        "university.sections.section_id",
+        "university.enrollments.student_id",
+        "university.enrollments.status"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_018",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "Among students who were admitted before 2024, how many have graduated and how many are still active?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT academic_status, COUNT(student_id) AS count FROM university.students WHERE admitted_on < '2024-01-01' GROUP BY academic_status;",
+      "cited_tables": [
+        "university.students"
+      ],
+      "cited_columns": [
+        "university.students.academic_status",
+        "university.students.student_id",
+        "university.students.admitted_on"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_019",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "How many late submissions occurred each term, and what percentage of all submissions were late?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH late_submissions AS (\n    SELECT\n        t.term_id,\n        t.term_name,\n        COUNT(*) AS late_count,\n        COUNT(*) * 100.0 / NULLIF(SUM(COUNT(*)) OVER (PARTITION BY t.term_id), 0) AS late_percentage\n    FROM\n        university.assignment_submissions s\n    JOIN\n        university.assignments a ON s.assignment_id = a.assignment_id\n    JOIN\n        university.sections sec ON a.section_id = sec.section_id\n    JOIN\n        university.terms t ON sec.term_id = t.term_id\n    WHERE\n        s.submitted_at > a.due_at\n    GROUP BY\n        t.term_id, t.term_name\n)\nSELECT\n    term_name,\n    late_count,\n    late_percentage\nFROM\n    late_submissions\nORDER BY\n    term_id;",
+      "cited_tables": [
+        "university.assignment_submissions",
+        "university.assignments",
+        "university.sections",
+        "university.terms"
+      ],
+      "cited_columns": [
+        "university.assignment_submissions.submitted_at",
+        "university.assignments.due_at",
+        "university.terms.term_id",
+        "university.terms.term_name"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_020",
+      "dataset": "university",
+      "category": "date_period",
+      "question": "Which terms had the highest total number of course sections that were eventually cancelled?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT t.term_name, COUNT(s.section_id) AS total_cancelled_sections FROM university.sections s JOIN university.terms t ON s.term_id = t.term_id WHERE s.status = 'cancelled' GROUP BY t.term_name ORDER BY total_cancelled_sections DESC LIMIT 10;",
+      "cited_tables": [
+        "university.sections",
+        "university.terms"
+      ],
+      "cited_columns": [
+        "university.sections.section_id",
+        "university.sections.term_id",
+        "university.sections.status",
+        "university.terms.term_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_021",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Which 10 courses have the highest overall pass rate, based on completed and failed enrollment outcomes?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.course_id, c.course_code, c.course_title, (SUM(CASE WHEN e.final_grade IS NOT NULL AND e.final_grade >= 'C' THEN 1 ELSE 0 END) * 100.0 / NULLIF(COUNT(e.enrollment_id), 0)) AS pass_rate FROM university.courses c JOIN university.sections s ON c.course_id = s.course_id JOIN university.enrollments e ON s.section_id = e.section_id WHERE e.final_grade IS NOT NULL GROUP BY c.course_id, c.course_code, c.course_title ORDER BY pass_rate DESC LIMIT 10;",
+      "cited_tables": [
+        "university.courses",
+        "university.sections",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.courses.course_id",
+        "university.courses.course_code",
+        "university.courses.course_title",
+        "university.sections.course_id",
+        "university.sections.section_id",
+        "university.enrollments.section_id",
+        "university.enrollments.final_grade",
+        "university.enrollments.enrollment_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_022",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Which 5 departments have the highest average student GPA for currently active students?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, AVG(s.gpa) AS avg_gpa FROM university.students s JOIN university.programs p ON s.declared_program_id = p.program_id JOIN university.departments d ON p.department_id = d.department_id WHERE s.academic_status = 'active' GROUP BY d.department_name ORDER BY avg_gpa DESC LIMIT 5;",
+      "cited_tables": [
+        "university.students",
+        "university.programs",
+        "university.departments"
+      ],
+      "cited_columns": [
+        "university.students.academic_status",
+        "university.students.declared_program_id",
+        "university.programs.program_id",
+        "university.programs.department_id",
+        "university.departments.department_id",
+        "university.departments.department_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "university_023",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Who are the top 10 students by total credits earned from completed courses?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.student_id, s.first_name, s.last_name, SUM(c.credits) AS total_credits FROM university.students s JOIN university.enrollments e ON s.student_id = e.student_id JOIN university.sections sec ON e.section_id = sec.section_id JOIN university.courses c ON sec.course_id = c.course_id WHERE e.status = 'completed' GROUP BY s.student_id, s.first_name, s.last_name ORDER BY total_credits DESC LIMIT 10;",
+      "cited_tables": [
+        "university.students",
+        "university.enrollments",
+        "university.sections",
+        "university.courses"
+      ],
+      "cited_columns": [
+        "university.students.student_id",
+        "university.students.first_name",
+        "university.students.last_name",
+        "university.courses.credits",
+        "university.enrollments.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_024",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Which 5 instructors teach the most course sections across all terms?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT f.faculty_id, f.first_name, f.last_name, COUNT(s.section_id) AS section_count FROM university.faculty f JOIN university.sections s ON f.faculty_id = s.faculty_id GROUP BY f.faculty_id, f.first_name, f.last_name ORDER BY section_count DESC LIMIT 5;",
+      "cited_tables": [
+        "university.faculty",
+        "university.sections"
+      ],
+      "cited_columns": [
+        "university.faculty.faculty_id",
+        "university.faculty.first_name",
+        "university.faculty.last_name",
+        "university.sections.section_id",
+        "university.sections.faculty_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_025",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "What are the bottom 5 courses by average submission score across all graded assignments?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.course_title, AVG(asub.score) AS avg_score FROM university.assignment_submissions asub JOIN university.assignments a ON asub.assignment_id = a.assignment_id JOIN university.sections s ON a.section_id = s.section_id JOIN university.courses c ON s.course_id = c.course_id WHERE asub.status = 'graded' GROUP BY c.course_id, c.course_title ORDER BY avg_score ASC LIMIT 5;",
+      "cited_tables": [
+        "university.assignment_submissions",
+        "university.assignments",
+        "university.sections",
+        "university.courses"
+      ],
+      "cited_columns": [
+        "university.assignment_submissions.assignment_id",
+        "university.assignment_submissions.score",
+        "university.assignment_submissions.status",
+        "university.assignments.assignment_id",
+        "university.assignments.section_id",
+        "university.sections.section_id",
+        "university.sections.course_id",
+        "university.courses.course_id",
+        "university.courses.course_title"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_026",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Which 5 programs have received the most total scholarship funding across all academic years?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT p.program_name, SUM(s.award_amount) AS total_scholarship_funding FROM university.scholarships s JOIN university.programs p ON s.program_id = p.program_id GROUP BY p.program_name ORDER BY total_scholarship_funding DESC LIMIT 5;",
+      "cited_tables": [
+        "university.scholarships",
+        "university.programs"
+      ],
+      "cited_columns": [
+        "university.scholarships.program_id",
+        "university.scholarships.award_amount",
+        "university.programs.program_id",
+        "university.programs.program_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_027",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Rank the campuses by the total number of international students enrolled in active programs and show all of them.",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.campus_name, COUNT(DISTINCT s.student_id) AS total_international_students FROM university.students s JOIN university.programs p ON s.declared_program_id = p.program_id JOIN university.departments d ON p.department_id = d.department_id JOIN university.campuses c ON d.campus_id = c.campus_id WHERE s.academic_status = 'active' AND s.international_student = true AND p.active = true GROUP BY c.campus_name ORDER BY total_international_students DESC;",
+      "cited_tables": [
+        "university.students",
+        "university.programs",
+        "university.departments",
+        "university.campuses"
+      ],
+      "cited_columns": [
+        "university.students.academic_status",
+        "university.students.international_student",
+        "university.programs.active",
+        "university.campuses.campus_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_028",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Which 10 sections had the highest enrollment relative to their capacity, expressed as a fill rate percentage?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH section_enrollments AS (SELECT s.section_id, s.section_number, s.capacity, COUNT(e.enrollment_id) AS enrollment_count FROM university.sections s JOIN university.enrollments e ON s.section_id = e.section_id GROUP BY s.section_id, s.section_number, s.capacity) SELECT section_id, section_number, capacity, enrollment_count, (enrollment_count::FLOAT / capacity) * 100 AS fill_rate_percentage FROM section_enrollments ORDER BY fill_rate_percentage DESC LIMIT 10;",
+      "cited_tables": [
+        "university.sections",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.sections.section_id",
+        "university.sections.section_number",
+        "university.sections.capacity",
+        "university.enrollments.enrollment_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_029",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "Which 5 faculty advisors are currently advising the most students?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT f.faculty_id, f.first_name, f.last_name, COUNT(DISTINCT sa.student_id) AS student_count FROM university.student_advisors sa JOIN university.faculty f ON sa.faculty_id = f.faculty_id WHERE sa.active = true AND f.active = true GROUP BY f.faculty_id, f.first_name, f.last_name ORDER BY student_count DESC LIMIT 5;",
+      "cited_tables": [
+        "university.student_advisors",
+        "university.faculty"
+      ],
+      "cited_columns": [
+        "university.student_advisors.faculty_id",
+        "university.student_advisors.student_id",
+        "university.student_advisors.active",
+        "university.faculty.faculty_id",
+        "university.faculty.first_name",
+        "university.faculty.last_name",
+        "university.faculty.active"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_030",
+      "dataset": "university",
+      "category": "ranking",
+      "question": "What are the top 10 departments by the total number of distinct courses offered in their catalog?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, COUNT(DISTINCT c.course_id) AS distinct_courses_count FROM university.departments d JOIN university.courses c ON d.department_id = c.department_id GROUP BY d.department_id, d.department_name ORDER BY distinct_courses_count DESC LIMIT 10;",
+      "cited_tables": [
+        "university.departments",
+        "university.courses"
+      ],
+      "cited_columns": [
+        "university.departments.department_id",
+        "university.departments.department_name",
+        "university.courses.course_id",
+        "university.courses.department_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_031",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "How many students currently have an academic status of suspended or on leave, grouped by their declared program?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT p.program_name, COUNT(s.student_id) AS student_count FROM university.students s JOIN university.programs p ON s.declared_program_id = p.program_id WHERE s.academic_status IN ('suspended', 'on leave') GROUP BY p.program_name;",
+      "cited_tables": [
+        "university.students",
+        "university.programs"
+      ],
+      "cited_columns": [
+        "university.students.declared_program_id",
+        "university.students.academic_status",
+        "university.programs.program_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_032",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "What percentage of all enrollments ended in withdrawal, and what is the average time between enrollment and withdrawal?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT\n    (COUNT(CASE WHEN status = 'withdrawn' THEN 1 END) * 100.0 / COUNT(*)) AS withdrawal_percentage,\n    AVG(EXTRACT(EPOCH FROM (withdrawn_at - enrolled_at)) / 86400) AS average_days_between_enrollment_and_withdrawal\nFROM\n    university.enrollments\nWHERE\n    withdrawn_at IS NOT NULL;",
+      "cited_tables": [
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.enrollments.status",
+        "university.enrollments.withdrawn_at",
+        "university.enrollments.enrolled_at"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_033",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "How many scholarships have been revoked or cancelled, and what was the total award amount that was not disbursed as a result?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(scholarship_id) AS count_of_revoked_scholarships, SUM(award_amount) AS total_award_amount FROM university.scholarships WHERE status = 'cancelled';",
+      "cited_tables": [
+        "university.scholarships"
+      ],
+      "cited_columns": [
+        "university.scholarships.scholarship_id",
+        "university.scholarships.award_amount",
+        "university.scholarships.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_034",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "Which course sections were cancelled, and how many students had already enrolled in those sections before cancellation?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.section_id, s.course_id, s.section_number, COUNT(e.enrollment_id) AS student_count FROM university.sections s JOIN university.enrollments e ON s.section_id = e.section_id WHERE s.status = 'cancelled' GROUP BY s.section_id, s.course_id, s.section_number;",
+      "cited_tables": [
+        "university.sections",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.sections.section_id",
+        "university.sections.course_id",
+        "university.sections.section_number",
+        "university.sections.status",
+        "university.enrollments.enrollment_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_035",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "How many students have no declared degree program, and of those undeclared learners, how many have completed at least one course?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH undeclared_students AS (\n  SELECT s.student_id\n  FROM university.students s\n  WHERE s.declared_program_id IS NULL\n),\ncompleted_enrollments AS (\n  SELECT DISTINCT e.student_id\n  FROM university.enrollments e\n  JOIN undeclared_students us ON e.student_id = us.student_id\n  WHERE e.status = 'completed'\n)\nSELECT\n  COUNT(DISTINCT us.student_id) AS undeclared_students_count,\n  COUNT(DISTINCT ce.student_id) AS completed_courses_count\nFROM undeclared_students us\nLEFT JOIN completed_enrollments ce ON us.student_id = ce.student_id;",
+      "cited_tables": [
+        "university.students",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.students.student_id",
+        "university.students.declared_program_id",
+        "university.enrollments.student_id",
+        "university.enrollments.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_036",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "How many assignment submissions are missing a graded score, grouped by the course department and assignment type?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, a.assignment_type, COUNT(asub.submission_id) AS missing_graded_score_count FROM university.assignment_submissions asub JOIN university.assignments a ON asub.assignment_id = a.assignment_id JOIN university.sections s ON a.section_id = s.section_id JOIN university.courses c ON s.course_id = c.course_id JOIN university.departments d ON c.department_id = d.department_id WHERE asub.score IS NULL GROUP BY d.department_name, a.assignment_type;",
+      "cited_tables": [
+        "university.assignment_submissions",
+        "university.assignments",
+        "university.sections",
+        "university.courses",
+        "university.departments"
+      ],
+      "cited_columns": [
+        "university.assignment_submissions.assignment_id",
+        "university.assignment_submissions.score",
+        "university.assignment_submissions.submission_id",
+        "university.assignments.assignment_id",
+        "university.assignments.section_id",
+        "university.assignments.assignment_type",
+        "university.sections.section_id",
+        "university.sections.course_id",
+        "university.courses.course_id",
+        "university.courses.department_id",
+        "university.departments.department_id",
+        "university.departments.department_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_037",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "Which sections have no assigned instructor, and for each, what is the course title and term?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.section_id, c.course_title, t.term_name FROM university.sections s JOIN university.courses c ON s.course_id = c.course_id JOIN university.terms t ON s.term_id = t.term_id WHERE s.faculty_id IS NULL;",
+      "cited_tables": [
+        "university.sections",
+        "university.courses",
+        "university.terms"
+      ],
+      "cited_columns": [
+        "university.sections.section_id",
+        "university.sections.course_id",
+        "university.sections.term_id",
+        "university.sections.faculty_id",
+        "university.courses.course_title",
+        "university.terms.term_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_038",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "How many faculty members have left the university, and what is the average tenure duration in years for those who departed?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(*) AS faculty_members_left, AVG(EXTRACT(YEAR FROM AGE(left_on, hired_on))) AS average_tenure_years FROM university.faculty WHERE left_on IS NOT NULL;",
+      "cited_tables": [
+        "university.faculty"
+      ],
+      "cited_columns": [
+        "university.faculty.left_on",
+        "university.faculty.hired_on"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_039",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "What is the failure rate for each course, defined as the fraction of enrollments with a failed status, for courses with at least 10 total completed or failed enrollments?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH course_enrollments AS ( SELECT s.course_id, c.course_code, c.course_title, COUNT(e.enrollment_id) AS total_enrollments, SUM(CASE WHEN e.status = 'failed' THEN 1 ELSE 0 END) AS failed_enrollments FROM university.sections s JOIN university.enrollments e ON s.section_id = e.section_id JOIN university.courses c ON s.course_id = c.course_id GROUP BY s.course_id, c.course_code, c.course_title HAVING COUNT(e.enrollment_id) >= 10 ) SELECT course_code, course_title, (failed_enrollments::FLOAT / total_enrollments) * 100.0 AS failure_rate FROM course_enrollments ORDER BY failure_rate DESC;",
+      "cited_tables": [
+        "university.sections",
+        "university.enrollments",
+        "university.courses"
+      ],
+      "cited_columns": [
+        "university.sections.course_id",
+        "university.enrollments.enrollment_id",
+        "university.enrollments.status",
+        "university.courses.course_code",
+        "university.courses.course_title"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_040",
+      "dataset": "university",
+      "category": "status_failure",
+      "question": "How many students have an incomplete enrollment status without a final grade, and in which terms do those incomplete registrations occur?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(DISTINCT e.student_id) AS student_count, t.term_name FROM university.enrollments e JOIN university.sections s ON e.section_id = s.section_id JOIN university.terms t ON s.term_id = t.term_id WHERE e.status = 'incomplete' AND e.final_grade IS NULL GROUP BY t.term_name ORDER BY t.term_name ASC;",
+      "cited_tables": [
+        "kea_data.university.enrollments",
+        "kea_data.university.sections",
+        "kea_data.university.terms"
+      ],
+      "cited_columns": [
+        "kea_data.university.enrollments.student_id",
+        "kea_data.university.enrollments.section_id",
+        "kea_data.university.enrollments.status",
+        "kea_data.university.enrollments.final_grade",
+        "kea_data.university.sections.section_id",
+        "kea_data.university.sections.term_id",
+        "kea_data.university.terms.term_id",
+        "kea_data.university.terms.term_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_041",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "For each campus, what is the pass rate across all courses in all departments, considering only completed and failed enrollments from the past two academic years?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH recent_enrollments AS (\n  SELECT\n    e.enrollment_id,\n    e.student_id,\n    e.section_id,\n    e.status,\n    e.final_grade,\n    s.course_id,\n    s.term_id,\n    t.academic_year,\n    t.start_date,\n    t.end_date\n  FROM\n    university.enrollments e\n    JOIN university.sections s ON e.section_id = s.section_id\n    JOIN university.terms t ON s.term_id = t.term_id\n  WHERE\n    e.status IN ('completed', 'failed')\n    AND t.start_date >= DATE_TRUNC('year', CURRENT_DATE) - INTERVAL '2 years'\n    AND t.end_date <= CURRENT_DATE\n),\npass_rates AS (\n  SELECT\n    c.campus_id,\n    c.campus_name,\n    COUNT(DISTINCT CASE WHEN re.final_grade IN ('A', 'B', 'C', 'D') THEN re.enrollment_id END) AS passed,\n    COUNT(DISTINCT re.enrollment_id) AS total_enrollments,\n    (COUNT(DISTINCT CASE WHEN re.final_grade IN ('A', 'B', 'C', 'D') THEN re.enrollment_id END) * 100.0 / NULLIF(COUNT(DISTINCT re.enrollment_id), 0)) AS pass_rate\n  FROM\n    university.campuses c\n    JOIN university.departments d ON c.campus_id = d.campus_id\n    JOIN university.courses co ON d.department_id = co.department_id\n    JOIN recent_enrollments re ON co.course_id = re.course_id\n  GROUP BY\n    c.campus_id, c.campus_name\n)\nSELECT\n  campus_id,\n  campus_name,\n  passed,\n  total_enrollments,\n  ROUND(pass_rate, 2) AS pass_rate\nFROM\n  pass_rates\nORDER BY\n  campus_id;",
+      "cited_tables": [
+        "university.enrollments",
+        "university.sections",
+        "university.terms",
+        "university.campuses",
+        "university.departments",
+        "university.courses"
+      ],
+      "cited_columns": [
+        "university.enrollments.enrollment_id",
+        "university.enrollments.student_id",
+        "university.enrollments.section_id",
+        "university.enrollments.status",
+        "university.enrollments.final_grade",
+        "university.sections.course_id",
+        "university.sections.term_id",
+        "university.terms.academic_year",
+        "university.terms.start_date",
+        "university.terms.end_date",
+        "university.campuses.campus_id",
+        "university.campuses.campus_name",
+        "university.departments.campus_id",
+        "university.departments.department_id",
+        "university.courses.course_id",
+        "university.courses.department_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_042",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "Which departments that are sub-departments of a parent department have the highest total scholarship disbursement for their associated programs?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, SUM(s.award_amount) AS total_scholarship_disbursement FROM university.departments d JOIN university.programs p ON d.department_id = p.department_id JOIN university.scholarships s ON p.program_id = s.program_id WHERE d.parent_department_id IS NOT NULL AND s.status = 'disbursed' GROUP BY d.department_name ORDER BY total_scholarship_disbursement DESC LIMIT 10;",
+      "cited_tables": [
+        "university.departments",
+        "university.programs",
+        "university.scholarships"
+      ],
+      "cited_columns": [
+        "university.departments.department_name",
+        "university.departments.parent_department_id",
+        "university.scholarships.award_amount",
+        "university.scholarships.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_043",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "For active students advised by professors with a rank of full professor, what is the average GPA and total credits earned, grouped by the advisor's department?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, AVG(s.gpa) AS average_gpa, SUM(s.total_credits) AS total_credits FROM university.students s JOIN university.student_advisors sa ON s.student_id = sa.student_id JOIN university.faculty f ON sa.faculty_id = f.faculty_id JOIN university.departments d ON f.department_id = d.department_id WHERE s.academic_status = 'active' AND f.rank = 'professor' GROUP BY d.department_name;",
+      "cited_tables": [
+        "university.students",
+        "university.student_advisors",
+        "university.faculty",
+        "university.departments"
+      ],
+      "cited_columns": [
+        "university.students.academic_status",
+        "university.students.gpa",
+        "university.students.total_credits",
+        "university.faculty.rank",
+        "university.departments.department_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "university_044",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "What is the average assignment score for students in bachelor programs, broken down by campus and assignment type, for the Fall 2024 term only?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.campus_name, a.assignment_type, AVG(asub.score) AS avg_score FROM university.assignment_submissions asub JOIN university.assignments a ON asub.assignment_id = a.assignment_id JOIN university.sections s ON a.section_id = s.section_id JOIN university.buildings b ON s.building_id = b.building_id JOIN university.campuses c ON b.campus_id = c.campus_id JOIN university.students st ON asub.student_id = st.student_id WHERE st.declared_program_id IS NOT NULL AND s.term_id = (SELECT term_id FROM university.terms WHERE term_name = 'Fall 2024') GROUP BY c.campus_name, a.assignment_type;",
+      "cited_tables": [
+        "university.assignment_submissions",
+        "university.assignments",
+        "university.sections",
+        "university.buildings",
+        "university.campuses",
+        "university.students",
+        "university.terms"
+      ],
+      "cited_columns": [
+        "university.assignment_submissions.assignment_id",
+        "university.assignment_submissions.student_id",
+        "university.assignment_submissions.score",
+        "university.assignments.assignment_id",
+        "university.assignments.section_id",
+        "university.assignments.assignment_type",
+        "university.sections.section_id",
+        "university.sections.building_id",
+        "university.sections.term_id",
+        "university.buildings.building_id",
+        "university.buildings.campus_id",
+        "university.campuses.campus_id",
+        "university.campuses.campus_name",
+        "university.students.student_id",
+        "university.students.declared_program_id",
+        "university.terms.term_id",
+        "university.terms.term_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "university_045",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "Which faculty members teach sections in a department different from their own home department, and how many such cross-department sections does each teach?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT f.faculty_id, f.first_name, f.last_name, COUNT(s.section_id) AS cross_department_sections_count FROM university.faculty f JOIN university.sections s ON f.faculty_id = s.faculty_id JOIN university.courses c ON s.course_id = c.course_id WHERE f.department_id != c.department_id GROUP BY f.faculty_id, f.first_name, f.last_name ORDER BY cross_department_sections_count DESC;",
+      "cited_tables": [
+        "university.faculty",
+        "university.sections",
+        "university.courses"
+      ],
+      "cited_columns": [
+        "university.faculty.faculty_id",
+        "university.faculty.first_name",
+        "university.faculty.last_name",
+        "university.faculty.department_id",
+        "university.sections.section_id",
+        "university.sections.faculty_id",
+        "university.sections.course_id",
+        "university.courses.course_id",
+        "university.courses.department_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_046",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "For each building used by in-person sections, what is the total number of students enrolled in those sections and the average section fill rate?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT b.building_name, COUNT(DISTINCT e.student_id) AS total_students, AVG(100.0 * COUNT(DISTINCT e.student_id) / s.capacity) AS avg_fill_rate FROM university.sections s JOIN university.buildings b ON s.building_id = b.building_id JOIN university.enrollments e ON s.section_id = e.section_id WHERE s.delivery_mode = 'in-person' GROUP BY b.building_name, s.capacity;",
+      "cited_tables": [
+        "university.sections",
+        "university.buildings",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.sections.delivery_mode",
+        "university.sections.capacity",
+        "university.buildings.building_name",
+        "university.enrollments.student_id"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "university_047",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "Which courses have prerequisites, and for each, how many students who enrolled in the prerequisite course failed it?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.course_title, COUNT(DISTINCT e.student_id) AS failed_students_count FROM university.course_prerequisites cp JOIN university.courses c ON cp.course_id = c.course_id JOIN university.courses pc ON cp.prerequisite_course_id = pc.course_id JOIN university.sections s ON pc.course_id = s.course_id JOIN university.enrollments e ON s.section_id = e.section_id WHERE e.status = 'failed' GROUP BY c.course_title;",
+      "cited_tables": [
+        "university.course_prerequisites",
+        "university.courses",
+        "university.sections",
+        "university.enrollments"
+      ],
+      "cited_columns": [
+        "university.course_prerequisites.course_id",
+        "university.course_prerequisites.prerequisite_course_id",
+        "university.courses.course_title",
+        "university.sections.course_id",
+        "university.sections.section_id",
+        "university.enrollments.section_id",
+        "university.enrollments.student_id",
+        "university.enrollments.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_048",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "For departments on the Main Campus, what is the total scholarship amount disbursed to students in master-level programs, broken down by department?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.department_name, SUM(s.award_amount) AS total_scholarship_amount FROM university.scholarships s JOIN university.programs p ON s.program_id = p.program_id JOIN university.departments d ON p.department_id = d.department_id JOIN university.campuses c ON d.campus_id = c.campus_id WHERE c.campus_name = 'Main Campus' AND p.degree_level = 'master' AND s.status = 'disbursed' GROUP BY d.department_name;",
+      "cited_tables": [
+        "university.scholarships",
+        "university.programs",
+        "university.departments",
+        "university.campuses"
+      ],
+      "cited_columns": [
+        "university.scholarships.program_id",
+        "university.scholarships.award_amount",
+        "university.scholarships.status",
+        "university.programs.program_id",
+        "university.programs.department_id",
+        "university.programs.degree_level",
+        "university.departments.department_id",
+        "university.departments.campus_id",
+        "university.departments.department_name",
+        "university.campuses.campus_id",
+        "university.campuses.campus_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "university_049",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "Among students who received a scholarship and subsequently withdrew from at least one course, what is the total scholarship amount and withdrawal count per program?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT p.program_name, SUM(s.award_amount) AS total_scholarship_amount, COUNT(e.enrollment_id) AS withdrawal_count FROM university.scholarships s JOIN university.students st ON s.student_id = st.student_id JOIN university.enrollments e ON st.student_id = e.student_id JOIN university.programs p ON s.program_id = p.program_id WHERE e.status = 'withdrawn' GROUP BY p.program_id, p.program_name;",
+      "cited_tables": [
+        "university.scholarships",
+        "university.students",
+        "university.enrollments",
+        "university.programs"
+      ],
+      "cited_columns": [
+        "university.scholarships.student_id",
+        "university.scholarships.program_id",
+        "university.scholarships.award_amount",
+        "university.students.student_id",
+        "university.enrollments.student_id",
+        "university.enrollments.status",
+        "university.enrollments.enrollment_id",
+        "university.programs.program_id",
+        "university.programs.program_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "university_050",
+      "dataset": "university",
+      "category": "advanced_multi_hop",
+      "question": "For each faculty member who manages other faculty, how many direct reports do they have, and what is the combined salary of their team including themselves?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT f.faculty_id, COUNT(DISTINCT dr.faculty_id) AS direct_reports_count, SUM(f.annual_salary) + SUM(COALESCE(dr.annual_salary, 0)) AS combined_salary FROM university.faculty f LEFT JOIN university.faculty dr ON f.faculty_id = dr.manager_faculty_id WHERE f.manager_faculty_id IS NOT NULL GROUP BY f.faculty_id;",
+      "cited_tables": [
+        "university.faculty"
+      ],
+      "cited_columns": [
+        "university.faculty.faculty_id",
+        "university.faculty.manager_faculty_id",
+        "university.faculty.annual_salary"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_001",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "What is the total billed freight revenue per client industry, excluding voided invoices?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.industry AS client_industry, SUM(i.freight_amount) AS total_billed_freight_revenue FROM logistics.invoices i JOIN logistics.shipments s ON i.shipment_id = s.shipment_id JOIN logistics.clients c ON s.client_id = c.client_id WHERE i.status != 'void' GROUP BY c.industry;",
+      "cited_tables": [
+        "logistics.invoices",
+        "logistics.shipments",
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.invoices.shipment_id",
+        "logistics.invoices.status",
+        "logistics.invoices.freight_amount",
+        "logistics.shipments.client_id",
+        "logistics.clients.industry"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_002",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "How many consignments were booked at each priority level, and what is the average total weight per priority level?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT priority_level, COUNT(*) AS consignment_count, AVG(total_weight_kg) AS average_weight FROM logistics.shipments WHERE status = 'booked' GROUP BY priority_level;",
+      "cited_tables": [
+        "logistics.shipments"
+      ],
+      "cited_columns": [
+        "logistics.shipments.priority_level",
+        "logistics.shipments.status",
+        "logistics.shipments.total_weight_kg"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "logistics_003",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "For each warehouse, what is the total quantity of products on hand and the total reserved quantity across all product lines?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT w.warehouse_name, SUM(i.quantity_on_hand) AS total_quantity_on_hand, SUM(i.reserved_quantity) AS total_reserved_quantity FROM logistics.inventory_stock i JOIN logistics.warehouses w ON i.warehouse_id = w.warehouse_id GROUP BY w.warehouse_name;",
+      "cited_tables": [
+        "logistics.inventory_stock",
+        "logistics.warehouses"
+      ],
+      "cited_columns": [
+        "logistics.inventory_stock.warehouse_id",
+        "logistics.inventory_stock.quantity_on_hand",
+        "logistics.inventory_stock.reserved_quantity",
+        "logistics.warehouses.warehouse_id",
+        "logistics.warehouses.warehouse_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_004",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "What is the average fuel surcharge amount per shipment, grouped by the carrier that operates the assigned vehicle?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.carrier_name, AVG(i.fuel_surcharge_amount) AS avg_fuel_surcharge FROM logistics.invoices i JOIN logistics.shipments s ON i.shipment_id = s.shipment_id JOIN logistics.vehicles v ON s.assigned_vehicle_id = v.vehicle_id JOIN logistics.carriers c ON v.carrier_id = c.carrier_id GROUP BY c.carrier_name;",
+      "cited_tables": [
+        "logistics.invoices",
+        "logistics.shipments",
+        "logistics.vehicles",
+        "logistics.carriers"
+      ],
+      "cited_columns": [
+        "logistics.invoices.fuel_surcharge_amount",
+        "logistics.carriers.carrier_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_005",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "How many distinct products are shipped by each client, and what is the total declared value of all their shipments?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.client_id, c.client_code, c.legal_name, COUNT(DISTINCT p.product_id) AS distinct_products, SUM(si.unit_declared_value) AS total_declared_value FROM logistics.clients c JOIN logistics.shipments s ON c.client_id = s.client_id JOIN logistics.shipment_items si ON s.shipment_id = si.shipment_id JOIN logistics.products p ON si.product_id = p.product_id GROUP BY c.client_id, c.client_code, c.legal_name ORDER BY c.client_id ASC;",
+      "cited_tables": [
+        "logistics.clients",
+        "logistics.shipments",
+        "logistics.shipment_items",
+        "logistics.products"
+      ],
+      "cited_columns": [
+        "logistics.clients.client_id",
+        "logistics.clients.client_code",
+        "logistics.clients.legal_name",
+        "logistics.products.product_id",
+        "logistics.shipment_items.unit_declared_value"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_006",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "For each operating region, what is the total number of delivery attempts and the overall number of successful deliveries?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT r.region_name, COUNT(da.delivery_attempt_id) AS total_delivery_attempts, COUNT(DISTINCT CASE WHEN da.attempt_status = 'delivered' THEN da.delivery_attempt_id END) AS successful_deliveries FROM logistics.delivery_attempts da JOIN logistics.shipments s ON da.shipment_id = s.shipment_id JOIN logistics.locations l ON s.destination_location_id = l.location_id JOIN logistics.regions r ON l.region_id = r.region_id GROUP BY r.region_name ORDER BY r.region_name ASC;",
+      "cited_tables": [
+        "logistics.delivery_attempts",
+        "logistics.shipments",
+        "logistics.locations",
+        "logistics.regions"
+      ],
+      "cited_columns": [
+        "logistics.delivery_attempts.delivery_attempt_id",
+        "logistics.delivery_attempts.shipment_id",
+        "logistics.delivery_attempts.attempt_status",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.destination_location_id",
+        "logistics.locations.location_id",
+        "logistics.locations.region_id",
+        "logistics.regions.region_id",
+        "logistics.regions.region_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_007",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "What is the total number of tracking events by event type across all shipments?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT event_type, COUNT(*) AS total_events FROM logistics.shipment_events GROUP BY event_type ORDER BY total_events DESC;",
+      "cited_tables": [
+        "logistics.shipment_events"
+      ],
+      "cited_columns": [
+        "logistics.shipment_events.event_type"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_008",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "For each vehicle type in the fleet, how many active vehicles are available and what is their average weight capacity?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT vehicle_type, COUNT(vehicle_id) AS active_vehicle_count, AVG(capacity_kg) AS average_weight_capacity FROM logistics.vehicles WHERE active = true GROUP BY vehicle_type;",
+      "cited_tables": [
+        "logistics.vehicles"
+      ],
+      "cited_columns": [
+        "logistics.vehicles.vehicle_type",
+        "logistics.vehicles.vehicle_id",
+        "logistics.vehicles.capacity_kg",
+        "logistics.vehicles.active"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_009",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "What is the average invoice total per shipment for each client account status, excluding void invoices?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.account_status, AVG(i.total_amount) AS avg_invoice_total FROM logistics.invoices i JOIN logistics.shipments s ON i.shipment_id = s.shipment_id JOIN logistics.clients c ON s.client_id = c.client_id WHERE i.status != 'void' GROUP BY c.account_status;",
+      "cited_tables": [
+        "logistics.invoices",
+        "logistics.shipments",
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.invoices.shipment_id",
+        "logistics.invoices.status",
+        "logistics.invoices.total_amount",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.client_id",
+        "logistics.clients.client_id",
+        "logistics.clients.account_status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_010",
+      "dataset": "logistics",
+      "category": "aggregation",
+      "question": "How many drivers are employed by each transport provider, grouped by driver license class?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.carrier_name, d.license_class, COUNT(d.driver_id) AS driver_count FROM logistics.carriers c JOIN logistics.drivers d ON c.carrier_id = d.carrier_id GROUP BY c.carrier_name, d.license_class;",
+      "cited_tables": [
+        "logistics.carriers",
+        "logistics.drivers"
+      ],
+      "cited_columns": [
+        "logistics.carriers.carrier_name",
+        "logistics.drivers.license_class",
+        "logistics.drivers.driver_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_013",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "What is the average number of days between booking and delivery for successfully delivered shipments in each quarter of 2025?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH successfully_delivered_shipments AS (\n    SELECT\n        s.order_id,\n        so.ordered_at,\n        s.delivered_at,\n        DATE_TRUNC('quarter', s.delivered_at) AS quarter\n    FROM\n        retail.shipments s\n    JOIN\n        retail.sales_orders so ON s.order_id = so.order_id\n    WHERE\n        s.status = 'delivered'\n        AND s.delivered_at IS NOT NULL\n        AND EXTRACT(YEAR FROM s.delivered_at) = 2025\n)\nSELECT\n    quarter,\n    AVG(delivered_at - ordered_at) AS avg_days_between_booking_and_delivery\nFROM\n    successfully_delivered_shipments\nGROUP BY\n    quarter\nORDER BY\n    quarter;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders"
+      ],
+      "cited_columns": [
+        "retail.shipments.status",
+        "retail.shipments.delivered_at",
+        "retail.sales_orders.ordered_at"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_014",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "How many shipments were picked up within 24 hours of booking versus those that took longer, for each month in 2025?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('month', s.booked_at) AS month, COUNT(CASE WHEN s.picked_up_at <= s.booked_at + INTERVAL '24 hours' THEN s.shipment_id END) AS count_within_24h, COUNT(CASE WHEN s.picked_up_at > s.booked_at + INTERVAL '24 hours' THEN s.shipment_id END) AS count_over_24h FROM logistics.shipments s WHERE s.booked_at BETWEEN '2025-01-01' AND '2025-12-31' GROUP BY DATE_TRUNC('month', s.booked_at) HAVING COUNT(CASE WHEN s.picked_up_at <= s.booked_at + INTERVAL '24 hours' THEN s.shipment_id END) > 0 AND COUNT(CASE WHEN s.picked_up_at > s.booked_at + INTERVAL '24 hours' THEN s.shipment_id END) > 0 ORDER BY month ASC;",
+      "cited_tables": [
+        "logistics.shipments"
+      ],
+      "cited_columns": [
+        "logistics.shipments.booked_at",
+        "logistics.shipments.picked_up_at",
+        "logistics.shipments.shipment_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_015",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "What is the trend in the number of overdue invoices by month over the past year?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('month', issued_on) AS month, COUNT(invoice_id) AS overdue_invoices FROM logistics.invoices WHERE status = 'overdue' AND issued_on >= CURRENT_DATE - INTERVAL '1 year' GROUP BY DATE_TRUNC('month', issued_on) ORDER BY month ASC;",
+      "cited_tables": [
+        "logistics.invoices"
+      ],
+      "cited_columns": [
+        "logistics.invoices.issued_on",
+        "logistics.invoices.invoice_id",
+        "logistics.invoices.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_016",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "For shipments booked in 2025, what percentage were delivered on or before the promised delivery date?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT (COUNT(CASE WHEN s.delivered_at <= s.promised_delivery_at THEN 1 END) * 100.0 / COUNT(*)) AS on_time_percentage FROM logistics.shipments s WHERE EXTRACT(YEAR FROM s.booked_at) = 2025;",
+      "cited_tables": [
+        "logistics.shipments"
+      ],
+      "cited_columns": [
+        "logistics.shipments.booked_at",
+        "logistics.shipments.delivered_at",
+        "logistics.shipments.promised_delivery_at"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_017",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "How many new client accounts were registered each quarter over the past two years, and what is the average credit limit for clients registered in each quarter?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('quarter', contracted_on) AS quarter, COUNT(client_id) AS new_client_accounts, AVG(credit_limit) AS average_credit_limit FROM logistics.clients WHERE contracted_on >= CURRENT_DATE - INTERVAL '2 years' GROUP BY DATE_TRUNC('quarter', contracted_on) ORDER BY quarter;",
+      "cited_tables": [
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.clients.contracted_on",
+        "logistics.clients.client_id",
+        "logistics.clients.credit_limit"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_018",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "What is the average age of vehicles in the fleet by vehicle type, based on their model year?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT vehicle_type, AVG(2023 - model_year) AS average_age FROM logistics.vehicles GROUP BY vehicle_type ORDER BY vehicle_type ASC;",
+      "cited_tables": [
+        "logistics.vehicles"
+      ],
+      "cited_columns": [
+        "logistics.vehicles.vehicle_type",
+        "logistics.vehicles.model_year"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_019",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "For each month in 2025, what is the total freight amount invoiced and the total tax amount collected?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT DATE_TRUNC('month', issued_on) AS month, SUM(freight_amount) AS total_freight_amount, SUM(tax_amount) AS total_tax_amount FROM logistics.invoices WHERE issued_on >= '2025-01-01' AND issued_on < '2026-01-01' GROUP BY DATE_TRUNC('month', issued_on) ORDER BY month ASC;",
+      "cited_tables": [
+        "logistics.invoices"
+      ],
+      "cited_columns": [
+        "logistics.invoices.issued_on",
+        "logistics.invoices.freight_amount",
+        "logistics.invoices.tax_amount"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_020",
+      "dataset": "logistics",
+      "category": "date_period",
+      "question": "How many drivers were hired each year over the past 5 years, grouped by their employing carrier?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.carrier_name, EXTRACT(YEAR FROM d.hired_on) AS year, COUNT(d.driver_id) AS driver_count FROM logistics.drivers d JOIN logistics.carriers c ON d.carrier_id = c.carrier_id WHERE d.hired_on >= CURRENT_DATE - INTERVAL '5 years' GROUP BY c.carrier_name, EXTRACT(YEAR FROM d.hired_on) ORDER BY c.carrier_name ASC, year ASC;",
+      "cited_tables": [
+        "logistics.drivers",
+        "logistics.carriers"
+      ],
+      "cited_columns": [
+        "logistics.drivers.carrier_id",
+        "logistics.drivers.hired_on",
+        "logistics.drivers.driver_id",
+        "logistics.carriers.carrier_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_021",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "Which top 10 clients have the highest total billed freight charges across all non-void invoices?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.legal_name AS client_name, SUM(i.freight_amount) AS total_freight_charges FROM logistics.invoices i JOIN logistics.shipments s ON i.shipment_id = s.shipment_id JOIN logistics.clients c ON s.client_id = c.client_id WHERE i.status != 'void' GROUP BY c.client_id, c.legal_name ORDER BY total_freight_charges DESC LIMIT 10;",
+      "cited_tables": [
+        "logistics.invoices",
+        "logistics.shipments",
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.invoices.shipment_id",
+        "logistics.invoices.status",
+        "logistics.invoices.freight_amount",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.client_id",
+        "logistics.clients.client_id",
+        "logistics.clients.legal_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_022",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "Which 5 carriers have the highest number of successfully delivered shipments?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.carrier_name, COUNT(da.delivery_attempt_id) AS successful_deliveries FROM logistics.carriers c JOIN logistics.vehicles v ON c.carrier_id = v.carrier_id JOIN logistics.shipments s ON v.vehicle_id = s.assigned_vehicle_id JOIN logistics.delivery_attempts da ON s.shipment_id = da.shipment_id WHERE da.attempt_status = 'delivered' GROUP BY c.carrier_name ORDER BY successful_deliveries DESC LIMIT 5;",
+      "cited_tables": [
+        "logistics.carriers",
+        "logistics.vehicles",
+        "logistics.shipments",
+        "logistics.delivery_attempts"
+      ],
+      "cited_columns": [
+        "logistics.carriers.carrier_name",
+        "logistics.vehicles.carrier_id",
+        "logistics.vehicles.vehicle_id",
+        "logistics.shipments.assigned_vehicle_id",
+        "logistics.shipments.shipment_id",
+        "logistics.delivery_attempts.shipment_id",
+        "logistics.delivery_attempts.attempt_status",
+        "logistics.delivery_attempts.delivery_attempt_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_023",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "What are the top 5 warehouses by total inventory value, calculated as quantity on hand times the product's declared unit value?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.store_id, s.store_name, SUM(i.quantity_on_hand * p.list_price) AS total_inventory_value FROM retail.inventory_stock i JOIN retail.stores s ON i.store_id = s.store_id JOIN retail.products p ON i.product_id = p.product_id GROUP BY s.store_id, s.store_name ORDER BY total_inventory_value DESC LIMIT 5;",
+      "cited_tables": [
+        "retail.inventory_stock",
+        "retail.stores",
+        "retail.products"
+      ],
+      "cited_columns": [
+        "retail.inventory_stock.store_id",
+        "retail.inventory_stock.product_id",
+        "retail.inventory_stock.quantity_on_hand",
+        "retail.stores.store_id",
+        "retail.stores.store_name",
+        "retail.products.product_id",
+        "retail.products.list_price"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_024",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "Which 10 destination cities receive the most shipments by volume?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT l.city AS destination_city, COUNT(s.shipment_id) AS total_shipments FROM logistics.shipments s JOIN logistics.locations l ON s.destination_location_id = l.location_id GROUP BY l.city ORDER BY total_shipments DESC LIMIT 10;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.locations"
+      ],
+      "cited_columns": [
+        "logistics.shipments.destination_location_id",
+        "logistics.locations.location_id",
+        "logistics.locations.city"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_025",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "Which 5 drivers have completed the most successful delivery attempts?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT d.driver_id, d.first_name, d.last_name, COUNT(da.delivery_attempt_id) AS successful_deliveries FROM logistics.drivers d JOIN logistics.delivery_attempts da ON d.driver_id = da.driver_id WHERE da.attempt_status = 'delivered' GROUP BY d.driver_id, d.first_name, d.last_name ORDER BY successful_deliveries DESC LIMIT 5;",
+      "cited_tables": [
+        "logistics.drivers",
+        "logistics.delivery_attempts"
+      ],
+      "cited_columns": [
+        "logistics.drivers.driver_id",
+        "logistics.drivers.first_name",
+        "logistics.drivers.last_name",
+        "logistics.delivery_attempts.delivery_attempt_id",
+        "logistics.delivery_attempts.driver_id",
+        "logistics.delivery_attempts.attempt_status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_026",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "What are the bottom 5 clients by on-time delivery rate, for clients with at least 10 delivered shipments?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH client_delivery_stats AS ( SELECT s.client_id, c.legal_name, COUNT(DISTINCT s.shipment_id) AS total_shipments, SUM(CASE WHEN s.delivered_at IS NOT NULL AND s.delivered_at <= s.promised_delivery_at THEN 1 ELSE 0 END) AS on_time_deliveries FROM logistics.shipments s JOIN logistics.clients c ON s.client_id = c.client_id WHERE s.delivered_at IS NOT NULL GROUP BY s.client_id, c.legal_name HAVING COUNT(DISTINCT s.shipment_id) >= 10 ) SELECT client_id, legal_name, total_shipments, on_time_deliveries, (on_time_deliveries * 100.0 / total_shipments) AS on_time_delivery_rate FROM client_delivery_stats ORDER BY on_time_delivery_rate ASC LIMIT 5;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.shipments.client_id",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.delivered_at",
+        "logistics.shipments.promised_delivery_at",
+        "logistics.clients.client_id",
+        "logistics.clients.legal_name"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_027",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "Rank the product categories by total shipped weight across all delivered consignments, and show the top 10.",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT pc.category_name, SUM(p.weight_kg) AS total_shipped_weight FROM retail.shipments s JOIN retail.sales_orders so ON s.order_id = so.order_id JOIN retail.order_items oi ON so.order_id = oi.order_id JOIN retail.products p ON oi.product_id = p.product_id JOIN retail.product_categories pc ON p.category_id = pc.category_id WHERE s.status = 'delivered' GROUP BY pc.category_name ORDER BY total_shipped_weight DESC LIMIT 10;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders",
+        "retail.order_items",
+        "retail.products",
+        "retail.product_categories"
+      ],
+      "cited_columns": [
+        "retail.shipments.status",
+        "retail.shipments.order_id",
+        "retail.sales_orders.order_id",
+        "retail.order_items.order_id",
+        "retail.order_items.product_id",
+        "retail.products.product_id",
+        "retail.products.category_id",
+        "retail.products.weight_kg",
+        "retail.product_categories.category_id",
+        "retail.product_categories.category_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_028",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "Which 5 regions have the highest average invoice total per shipment?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT r.region_name, AVG(i.total_amount) AS avg_invoice_total FROM logistics.invoices i JOIN logistics.shipments s ON i.shipment_id = s.shipment_id JOIN logistics.locations l ON s.origin_location_id = l.location_id JOIN logistics.regions r ON l.region_id = r.region_id GROUP BY r.region_name ORDER BY avg_invoice_total DESC LIMIT 5;",
+      "cited_tables": [
+        "logistics.invoices",
+        "logistics.shipments",
+        "logistics.locations",
+        "logistics.regions"
+      ],
+      "cited_columns": [
+        "logistics.invoices.total_amount",
+        "logistics.invoices.shipment_id",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.origin_location_id",
+        "logistics.locations.location_id",
+        "logistics.locations.region_id",
+        "logistics.regions.region_id",
+        "logistics.regions.region_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_029",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "Which 5 vehicles have transported the most shipments by count?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT v.vehicle_number, COUNT(s.shipment_id) AS shipment_count FROM logistics.shipments s JOIN logistics.vehicles v ON s.assigned_vehicle_id = v.vehicle_id GROUP BY v.vehicle_number ORDER BY shipment_count DESC LIMIT 5;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.vehicles"
+      ],
+      "cited_columns": [
+        "logistics.shipments.assigned_vehicle_id",
+        "logistics.shipments.shipment_id",
+        "logistics.vehicles.vehicle_number"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_030",
+      "dataset": "logistics",
+      "category": "ranking",
+      "question": "What are the top 10 shipments by total declared value of their line items?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT s.shipment_id, s.tracking_number, SUM(oi.line_total) AS total_declared_value FROM retail.shipments s JOIN retail.sales_orders so ON s.order_id = so.order_id JOIN retail.order_items oi ON so.order_id = oi.order_id GROUP BY s.shipment_id, s.tracking_number ORDER BY total_declared_value DESC LIMIT 10;",
+      "cited_tables": [
+        "retail.shipments",
+        "retail.sales_orders",
+        "retail.order_items"
+      ],
+      "cited_columns": [
+        "retail.shipments.shipment_id",
+        "retail.shipments.tracking_number",
+        "retail.order_items.line_total"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_031",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "What percentage of all last-mile delivery attempts failed, and what are the most common failure reasons?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH total_attempts AS (SELECT COUNT(*) AS total FROM logistics.delivery_attempts), failed_attempts AS (SELECT COUNT(*) AS failed, failure_reason FROM logistics.delivery_attempts WHERE attempt_status = 'failed' GROUP BY failure_reason) SELECT (failed_attempts.failed::float / total_attempts.total::float) * 100.0 AS failure_percentage, failed_attempts.failure_reason AS most_common_failure_reason FROM failed_attempts, total_attempts ORDER BY failed_attempts.failed DESC LIMIT 1;",
+      "cited_tables": [
+        "logistics.delivery_attempts"
+      ],
+      "cited_columns": [
+        "logistics.delivery_attempts.attempt_status",
+        "logistics.delivery_attempts.failure_reason"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_032",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "How many shipments are currently in each status, and what is the total declared value for shipments that have failed or been cancelled?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT status, COUNT(*) AS count, SUM(declared_value) AS total_declared_value FROM logistics.shipments GROUP BY status;",
+      "cited_tables": [
+        "logistics.shipments"
+      ],
+      "cited_columns": [
+        "logistics.shipments.status",
+        "logistics.shipments.declared_value"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_033",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "Which clients have suspended accounts, and how many unpaid or overdue invoices does each of those suspended accounts have?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.client_id, c.client_code, c.legal_name, COUNT(i.invoice_id) AS unpaid_invoices_count FROM logistics.clients c JOIN logistics.shipments s ON c.client_id = s.client_id JOIN logistics.invoices i ON s.shipment_id = i.shipment_id WHERE c.account_status = 'suspended' AND i.status IN ('unpaid', 'overdue') GROUP BY c.client_id, c.client_code, c.legal_name;",
+      "cited_tables": [
+        "logistics.clients",
+        "logistics.shipments",
+        "logistics.invoices"
+      ],
+      "cited_columns": [
+        "logistics.clients.client_id",
+        "logistics.clients.client_code",
+        "logistics.clients.legal_name",
+        "logistics.clients.account_status",
+        "logistics.shipments.client_id",
+        "logistics.shipments.shipment_id",
+        "logistics.invoices.shipment_id",
+        "logistics.invoices.invoice_id",
+        "logistics.invoices.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_034",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "How many shipments have no assigned vehicle, and of those unassigned loads, what is the total weight and how many are express or overnight priority?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(*) AS unassigned_shipments_count, SUM(total_weight_kg) AS total_weight_unassigned, COUNT(*) FILTER (WHERE status IN ('express', 'overnight')) AS express_or_overnight_count FROM logistics.shipments WHERE assigned_vehicle_id IS NULL;",
+      "cited_tables": [
+        "logistics.shipments"
+      ],
+      "cited_columns": [
+        "logistics.shipments.assigned_vehicle_id",
+        "logistics.shipments.total_weight_kg",
+        "logistics.shipments.status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_035",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "What is the total value of invoices that are overdue and still unpaid, grouped by the client's industry?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.industry, SUM(i.total_amount) AS total_value FROM logistics.invoices i JOIN logistics.shipments s ON i.shipment_id = s.shipment_id JOIN logistics.clients c ON s.client_id = c.client_id WHERE i.status = 'overdue' AND i.paid_on IS NULL GROUP BY c.industry;",
+      "cited_tables": [
+        "logistics.invoices",
+        "logistics.shipments",
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.invoices.shipment_id",
+        "logistics.invoices.status",
+        "logistics.invoices.paid_on",
+        "logistics.invoices.total_amount",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.client_id",
+        "logistics.clients.client_id",
+        "logistics.clients.industry"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_036",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "How many delivery attempts were refused by the recipient, and for each refused attempt, what was the shipment priority level?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(da.delivery_attempt_id) AS refused_attempts_count, s.status AS priority_level FROM logistics.delivery_attempts da JOIN logistics.shipments s ON da.shipment_id = s.shipment_id WHERE da.attempt_status = 'refused' GROUP BY s.status;",
+      "cited_tables": [
+        "logistics.delivery_attempts",
+        "logistics.shipments"
+      ],
+      "cited_columns": [
+        "logistics.delivery_attempts.delivery_attempt_id",
+        "logistics.delivery_attempts.shipment_id",
+        "logistics.delivery_attempts.attempt_status",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.status"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "logistics_037",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "Which warehouses have products where the reserved quantity equals the quantity on hand, indicating no available stock, and how many such product lines are fully reserved at each?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT w.warehouse_name, COUNT(i.inventory_stock_id) AS count FROM logistics.inventory_stock i JOIN logistics.warehouses w ON i.warehouse_id = w.warehouse_id WHERE i.reserved_quantity = i.quantity_on_hand GROUP BY w.warehouse_name;",
+      "cited_tables": [
+        "logistics.inventory_stock",
+        "logistics.warehouses"
+      ],
+      "cited_columns": [
+        "logistics.inventory_stock.warehouse_id",
+        "logistics.inventory_stock.reserved_quantity",
+        "logistics.inventory_stock.quantity_on_hand",
+        "logistics.inventory_stock.inventory_stock_id",
+        "logistics.warehouses.warehouse_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_038",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "How many shipments were returned, and what was the average number of delivery attempts made before the return for each?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(DISTINCT s.shipment_id) AS returned_shipments_count, AVG(COUNT(da.delivery_attempt_id)) AS avg_delivery_attempts FROM logistics.shipments s JOIN logistics.delivery_attempts da ON s.shipment_id = da.shipment_id WHERE s.status = 'returned' GROUP BY s.shipment_id;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.delivery_attempts"
+      ],
+      "cited_columns": [
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.status",
+        "logistics.delivery_attempts.delivery_attempt_id",
+        "logistics.delivery_attempts.shipment_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_039",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "How many drivers have been terminated, and which carriers had the most driver terminations?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT COUNT(d.driver_id) AS terminated_drivers_count, c.carrier_name FROM logistics.drivers d JOIN logistics.carriers c ON d.carrier_id = c.carrier_id WHERE d.active = false GROUP BY c.carrier_name ORDER BY terminated_drivers_count DESC;",
+      "cited_tables": [
+        "logistics.drivers",
+        "logistics.carriers"
+      ],
+      "cited_columns": [
+        "logistics.drivers.driver_id",
+        "logistics.drivers.carrier_id",
+        "logistics.drivers.active",
+        "logistics.carriers.carrier_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_040",
+      "dataset": "logistics",
+      "category": "status_failure",
+      "question": "What percentage of shipments had an exception tracking event, and what is the average declared value of those shipments?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH exception_shipments AS ( SELECT DISTINCT s.shipment_id, s.declared_value FROM logistics.shipments s JOIN logistics.shipment_events se ON s.shipment_id = se.shipment_id WHERE se.event_type = 'exception' ) SELECT (COUNT(*) * 100.0 / (SELECT COUNT(*) FROM logistics.shipments)) AS percentage_with_exception, AVG(declared_value) AS average_declared_value FROM exception_shipments;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.shipment_events"
+      ],
+      "cited_columns": [
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.declared_value",
+        "logistics.shipment_events.shipment_id",
+        "logistics.shipment_events.event_type"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_041",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "For each carrier, what is the on-time delivery rate calculated as the share of delivered attempts occurring on or before the promised delivery timestamp, for shipments booked in 2025?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH delivery_attempts_with_carrier AS (\n    SELECT\n        da.delivery_attempt_id,\n        da.shipment_id,\n        da.attempted_at,\n        da.attempt_status,\n        c.carrier_id,\n        c.carrier_name\n    FROM\n        logistics.delivery_attempts da\n    JOIN\n        logistics.shipments s ON da.shipment_id = s.shipment_id\n    JOIN\n        logistics.vehicles v ON s.assigned_vehicle_id = v.vehicle_id\n    JOIN\n        logistics.carriers c ON v.carrier_id = c.carrier_id\n    WHERE\n        EXTRACT(YEAR FROM s.booked_at) = 2025\n        AND da.attempt_status = 'delivered'\n),\n\non_time_deliveries AS (\n    SELECT\n        carrier_id,\n        carrier_name,\n        COUNT(delivery_attempt_id) AS total_delivered_attempts,\n        SUM(CASE WHEN attempted_at <= s.promised_delivery_at THEN 1 ELSE 0 END) AS on_time_deliveries\n    FROM\n        delivery_attempts_with_carrier da\n    JOIN\n        logistics.shipments s ON da.shipment_id = s.shipment_id\n    GROUP BY\n        carrier_id, carrier_name\n)\n\nSELECT\n    carrier_name,\n    total_delivered_attempts,\n    on_time_deliveries,\n    (on_time_deliveries * 100.0 / NULLIF(total_delivered_attempts, 0)) AS on_time_delivery_rate\nFROM\n    on_time_deliveries\nORDER BY\n    carrier_name;",
+      "cited_tables": [
+        "logistics.delivery_attempts",
+        "logistics.shipments",
+        "logistics.vehicles",
+        "logistics.carriers"
+      ],
+      "cited_columns": [
+        "logistics.delivery_attempts.delivery_attempt_id",
+        "logistics.delivery_attempts.shipment_id",
+        "logistics.delivery_attempts.attempted_at",
+        "logistics.delivery_attempts.attempt_status",
+        "logistics.shipments.shipment_id",
+        "logistics.shipments.booked_at",
+        "logistics.shipments.assigned_vehicle_id",
+        "logistics.shipments.promised_delivery_at",
+        "logistics.vehicles.vehicle_id",
+        "logistics.vehicles.carrier_id",
+        "logistics.carriers.carrier_id",
+        "logistics.carriers.carrier_name"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_042",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "What is the storage utilization percentage for each warehouse, estimated as the total volume of on-hand products divided by the warehouse cubic capacity?",
+      "generator_mode": "parse_failure_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT w.warehouse_id, w.warehouse_name, (SUM(i.quantity_on_hand * p.unit_volume_m3) / w.capacity_cubic_meters) * 100.0 AS storage_utilization_percentage FROM logistics.warehouses w JOIN logistics.inventory_stock i ON w.warehouse_id = i.warehouse_id JOIN logistics.products p ON i.product_id = p.product_id GROUP BY w.warehouse_id, w.warehouse_name, w.capacity_cubic_meters ORDER BY storage_utilization_percentage DESC;",
+      "cited_tables": [
+        "logistics.warehouses",
+        "logistics.inventory_stock",
+        "logistics.products"
+      ],
+      "cited_columns": [
+        "logistics.warehouses.warehouse_id",
+        "logistics.warehouses.warehouse_name",
+        "logistics.warehouses.capacity_cubic_meters",
+        "logistics.inventory_stock.warehouse_id",
+        "logistics.inventory_stock.product_id",
+        "logistics.inventory_stock.quantity_on_hand",
+        "logistics.products.product_id",
+        "logistics.products.unit_volume_m3"
+      ],
+      "generator_mode_used": "parse_failure_recovery"
+    },
+    {
+      "id": "logistics_043",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "For each product category and its parent category, what is the total weight shipped and total declared value across all delivered consignments?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT pc.category_name, parent_pc.category_name AS parent_category_name, SUM(p.weight_kg) AS total_weight_shipped, SUM(oi.line_total) AS total_declared_value FROM retail.product_categories pc JOIN retail.products p ON pc.category_id = p.category_id JOIN retail.order_items oi ON p.product_id = oi.product_id JOIN retail.sales_orders so ON oi.order_id = so.order_id JOIN retail.shipments s ON so.order_id = s.order_id LEFT JOIN retail.product_categories parent_pc ON pc.parent_category_id = parent_pc.category_id WHERE s.status = 'delivered' GROUP BY pc.category_id, pc.category_name, parent_pc.category_name;",
+      "cited_tables": [
+        "retail.product_categories",
+        "retail.products",
+        "retail.order_items",
+        "retail.sales_orders",
+        "retail.shipments"
+      ],
+      "cited_columns": [
+        "retail.product_categories.category_id",
+        "retail.product_categories.category_name",
+        "retail.product_categories.parent_category_id",
+        "retail.products.product_id",
+        "retail.products.weight_kg",
+        "retail.order_items.order_id",
+        "retail.order_items.line_total",
+        "retail.sales_orders.order_id",
+        "retail.shipments.status"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    },
+    {
+      "id": "logistics_044",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "Which clients in the healthcare industry have shipments delivered to locations in the New York region, and what is the total invoice amount for those deliveries?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.legal_name AS client_name, SUM(i.total_amount) AS total_invoice_amount FROM logistics.clients c JOIN logistics.shipments s ON c.client_id = s.client_id JOIN logistics.locations l ON s.destination_location_id = l.location_id JOIN logistics.invoices i ON s.shipment_id = i.shipment_id WHERE c.industry = 'healthcare' AND l.city = 'New York' GROUP BY c.legal_name;",
+      "cited_tables": [
+        "logistics.clients",
+        "logistics.shipments",
+        "logistics.locations",
+        "logistics.invoices"
+      ],
+      "cited_columns": [
+        "logistics.clients.legal_name",
+        "logistics.clients.industry",
+        "logistics.shipments.client_id",
+        "logistics.shipments.destination_location_id",
+        "logistics.locations.location_id",
+        "logistics.locations.city",
+        "logistics.invoices.shipment_id",
+        "logistics.invoices.total_amount"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_045",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "For each driver who has a manager, what is the total number of deliveries they have completed and how does it compare to their manager's delivery count?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH driver_deliveries AS (\n    SELECT\n        d.driver_id,\n        d.first_name AS driver_name,\n        d.manager_driver_id,\n        COUNT(da.delivery_attempt_id) AS driver_deliveries\n    FROM\n        logistics.drivers d\n    JOIN\n        logistics.delivery_attempts da ON d.driver_id = da.driver_id\n    WHERE\n        d.manager_driver_id IS NOT NULL\n        AND da.attempt_status = 'delivered'\n    GROUP BY\n        d.driver_id, d.first_name, d.manager_driver_id\n),\nmanager_deliveries AS (\n    SELECT\n        d.driver_id AS manager_driver_id,\n        COUNT(da.delivery_attempt_id) AS manager_deliveries\n    FROM\n        logistics.drivers d\n    JOIN\n        logistics.delivery_attempts da ON d.driver_id = da.driver_id\n    WHERE\n        da.attempt_status = 'delivered'\n    GROUP BY\n        d.driver_id\n)\nSELECT\n    dd.driver_id,\n    dd.driver_name,\n    dd.driver_deliveries,\n    mm.manager_deliveries,\n    ROUND((dd.driver_deliveries::FLOAT / NULLIF(mm.manager_deliveries, 0)) * 100, 2) AS delivery_comparison_percentage\nFROM\n    driver_deliveries dd\nJOIN\n    manager_deliveries mm ON dd.manager_driver_id = mm.manager_driver_id\nORDER BY\n    dd.driver_name ASC;",
+      "cited_tables": [
+        "logistics.drivers",
+        "logistics.delivery_attempts"
+      ],
+      "cited_columns": [
+        "logistics.drivers.driver_id",
+        "logistics.drivers.first_name",
+        "logistics.drivers.manager_driver_id",
+        "logistics.delivery_attempts.delivery_attempt_id",
+        "logistics.delivery_attempts.driver_id",
+        "logistics.delivery_attempts.attempt_status"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_047",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "For shipments originating from warehouses in the West Coast region and delivered by refrigerated trucks, what is the total declared value and number of shipment items?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT SUM(s.declared_value) AS total_declared_value, COUNT(si.shipment_item_id) AS total_shipment_items FROM logistics.shipments s JOIN logistics.warehouses w ON s.warehouse_id = w.warehouse_id JOIN logistics.locations l ON w.location_id = l.location_id JOIN logistics.regions r ON l.region_id = r.region_id JOIN logistics.shipment_items si ON s.shipment_id = si.shipment_id WHERE r.region_name = 'West Coast' AND w.temperature_controlled = true;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.warehouses",
+        "logistics.locations",
+        "logistics.regions",
+        "logistics.shipment_items"
+      ],
+      "cited_columns": [
+        "logistics.shipments.declared_value",
+        "logistics.shipment_items.shipment_item_id",
+        "logistics.regions.region_name",
+        "logistics.warehouses.temperature_controlled"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_048",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "For locations that serve as both pickup and delivery points, how many shipments originated from each and how many were delivered to each, along with the associated client name?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT l.location_id, l.location_name, c.legal_name AS client_name, COUNT(CASE WHEN s.origin_location_id = l.location_id THEN s.shipment_id END) AS origin_count, COUNT(CASE WHEN s.destination_location_id = l.location_id THEN s.shipment_id END) AS destination_count FROM logistics.shipments s JOIN logistics.locations l ON s.origin_location_id = l.location_id OR s.destination_location_id = l.location_id JOIN logistics.clients c ON s.client_id = c.client_id GROUP BY l.location_id, l.location_name, c.legal_name ORDER BY l.location_name ASC;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.locations",
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.shipments.origin_location_id",
+        "logistics.shipments.destination_location_id",
+        "logistics.shipments.client_id",
+        "logistics.shipments.shipment_id",
+        "logistics.locations.location_id",
+        "logistics.locations.location_name",
+        "logistics.clients.legal_name"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_049",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "Which carriers have vehicles based at warehouses in different regions than the carrier's drivers' home locations, and how many such cross-region vehicle assignments exist?",
+      "generator_mode": "valid_plan",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "SELECT c.carrier_name, COUNT(v.vehicle_id) AS vehicle_count FROM logistics.carriers c JOIN logistics.vehicles v ON c.carrier_id = v.carrier_id AND v.active = true JOIN logistics.warehouses w ON v.home_warehouse_id = w.warehouse_id JOIN logistics.locations l ON w.location_id = l.location_id JOIN logistics.regions r ON l.region_id = r.region_id JOIN logistics.drivers d ON c.carrier_id = d.carrier_id AND d.active = true JOIN logistics.locations dl ON d.home_location_id = dl.location_id JOIN logistics.regions dr ON dl.region_id = dr.region_id WHERE r.region_id != dr.region_id GROUP BY c.carrier_name ORDER BY c.carrier_name ASC;",
+      "cited_tables": [
+        "logistics.carriers",
+        "logistics.vehicles",
+        "logistics.warehouses",
+        "logistics.locations",
+        "logistics.regions",
+        "logistics.drivers"
+      ],
+      "cited_columns": [
+        "logistics.carriers.carrier_name",
+        "logistics.vehicles.vehicle_id",
+        "logistics.vehicles.carrier_id",
+        "logistics.vehicles.active",
+        "logistics.vehicles.home_warehouse_id",
+        "logistics.warehouses.warehouse_id",
+        "logistics.warehouses.location_id",
+        "logistics.locations.location_id",
+        "logistics.locations.region_id",
+        "logistics.regions.region_id",
+        "logistics.drivers.carrier_id",
+        "logistics.drivers.active",
+        "logistics.drivers.home_location_id"
+      ],
+      "generator_mode_used": "valid_plan"
+    },
+    {
+      "id": "logistics_050",
+      "dataset": "logistics",
+      "category": "advanced_multi_hop",
+      "question": "For each client, what is the average time from booking to delivery for express-priority shipments versus standard-priority shipments, showing only clients with at least 5 delivered shipments in each priority?",
+      "generator_mode": "invalid_plan_recovery",
+      "parsed": true,
+      "valid": true,
+      "error": null,
+      "sql": "WITH express_shipments AS (\n  SELECT\n    s.client_id,\n    AVG(s.delivered_at - s.booked_at) AS avg_express_time,\n    COUNT(*) AS count_express\n  FROM logistics.shipments s\n  JOIN logistics.shipment_events se ON s.shipment_id = se.shipment_id\n  WHERE s.status = 'delivered'\n    AND se.event_type = 'express_priority'\n  GROUP BY s.client_id\n),\nstandard_shipments AS (\n  SELECT\n    s.client_id,\n    AVG(s.delivered_at - s.booked_at) AS avg_standard_time,\n    COUNT(*) AS count_standard\n  FROM logistics.shipments s\n  JOIN logistics.shipment_events se ON s.shipment_id = se.shipment_id\n  WHERE s.status = 'delivered'\n    AND se.event_type = 'standard_priority'\n  GROUP BY s.client_id\n)\nSELECT\n  c.client_id,\n  c.client_code,\n  c.legal_name,\n  es.avg_express_time,\n  ss.avg_standard_time\nFROM logistics.clients c\nJOIN express_shipments es ON c.client_id = es.client_id\nJOIN standard_shipments ss ON c.client_id = ss.client_id\nWHERE es.count_express >= 5\n  AND ss.count_standard >= 5;",
+      "cited_tables": [
+        "logistics.shipments",
+        "logistics.shipment_events",
+        "logistics.clients"
+      ],
+      "cited_columns": [
+        "logistics.shipments.client_id",
+        "logistics.shipments.status",
+        "logistics.shipments.booked_at",
+        "logistics.shipments.delivered_at",
+        "logistics.shipment_events.shipment_id",
+        "logistics.shipment_events.event_type",
+        "logistics.clients.client_id",
+        "logistics.clients.client_code",
+        "logistics.clients.legal_name"
+      ],
+      "generator_mode_used": "invalid_plan_recovery"
+    }
+  ]
+}

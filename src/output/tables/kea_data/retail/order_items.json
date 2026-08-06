@@ -1,0 +1,210 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "order_items",
+  "schema_hash": "f133a1d7a2857f2015b8e2831f4c2d0a9bf9c7c4a4cd1fa8d9679a306b9a5d73",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "order_items",
+    "table_comments": "One row represents one product line in an order; it is the order-to-product junction.",
+    "columns": [
+      {
+        "column_name": "order_item_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.order_items_order_item_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "order_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "product_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "quantity",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "unit_price",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "discount_amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": "0",
+        "comment": null
+      },
+      {
+        "column_name": "line_total",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Extended line amount after line-level discount and before order-level tax."
+      }
+    ],
+    "primary_keys": [
+      "order_item_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "order_items_order_id_product_id_key",
+        "columns": [
+          "order_id",
+          "product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "order_items_order_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "order_items",
+        "columns": [
+          "order_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ]
+      },
+      {
+        "constraint_name": "order_items_product_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "order_items",
+        "columns": [
+          "product_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "order_items_pkey",
+        "columns": [
+          "order_item_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "order_items_order_id_product_id_key",
+        "columns": [
+          "order_id",
+          "product_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_order_items_product_idx",
+        "columns": [
+          "product_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "order_items",
+        "source_columns": [
+          "order_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "order_items",
+        "source_columns": [
+          "product_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "returns",
+        "source_columns": [
+          "order_item_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "order_items",
+        "target_columns": [
+          "order_item_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The order_items table stores information about individual product lines within customer orders, acting as a junction table between orders and products.",
+    "important_columns": [
+      "order_id",
+      "product_id",
+      "quantity",
+      "unit_price",
+      "line_total"
+    ],
+    "primary_key": [
+      "order_item_id"
+    ],
+    "declared_foreign_keys": [
+      "order_id -> sales_orders.order_id",
+      "product_id -> products.product_id"
+    ],
+    "tables_referencing_this": [
+      "returns.order_item_id -> order_item_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing sales performance by product",
+      "Calculating revenue by order",
+      "Identifying popular products"
+    ],
+    "example_natural_language_questions": [
+      "What is the total revenue by product?",
+      "How many units of each product were sold?",
+      "What is the average order value?"
+    ]
+  }
+}

@@ -1,0 +1,151 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "loyalty_accounts",
+  "schema_hash": "c9f732343c8b745ef1a7223d535730a055f0723a3ec041c025aeaee664839f6e",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "loyalty_accounts",
+    "table_comments": "One row represents the optional loyalty-program membership for a customer.",
+    "columns": [
+      {
+        "column_name": "loyalty_account_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.loyalty_accounts_loyalty_account_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "customer_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "tier",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "points_balance",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": "0",
+        "comment": "Current unredeemed loyalty points."
+      },
+      {
+        "column_name": "enrolled_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "last_activity_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "loyalty_account_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "loyalty_accounts_customer_id_key",
+        "columns": [
+          "customer_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "loyalty_accounts_customer_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "loyalty_accounts",
+        "columns": [
+          "customer_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "customers",
+        "target_columns": [
+          "customer_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "loyalty_accounts_pkey",
+        "columns": [
+          "loyalty_account_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "loyalty_accounts_customer_id_key",
+        "columns": [
+          "customer_id"
+        ],
+        "is_unique": true
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "loyalty_accounts",
+        "source_columns": [
+          "customer_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "customers",
+        "target_columns": [
+          "customer_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "This table stores information about loyalty program memberships for customers. It tracks the customer's loyalty tier, points balance, and enrollment details.",
+    "important_columns": [
+      "customer_id",
+      "tier",
+      "points_balance"
+    ],
+    "primary_key": [
+      "loyalty_account_id"
+    ],
+    "declared_foreign_keys": [
+      "customer_id -> customers.customer_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing customer loyalty program participation and engagement",
+      "Tracking changes in customer loyalty points and tiers over time",
+      "Evaluating the effectiveness of the loyalty program"
+    ],
+    "example_natural_language_questions": [
+      "What is the average points balance for each loyalty tier?",
+      "How many customers have enrolled in the loyalty program each month?",
+      "What percentage of customers have redeemed their loyalty points?"
+    ]
+  }
+}

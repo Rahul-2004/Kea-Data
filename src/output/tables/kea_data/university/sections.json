@@ -1,0 +1,333 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "sections",
+  "schema_hash": "55b90a3103b8d3e581eca81ab97d8b6f0106df2b2df9143b00335617805f5b20",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "sections",
+    "table_comments": "One row represents one scheduled offering of a catalog course in a term.",
+    "columns": [
+      {
+        "column_name": "section_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.sections_section_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "course_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "term_id",
+        "data_type": "smallint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "faculty_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional assigned instructor; may be null for an unstaffed or cancelled section."
+      },
+      {
+        "column_name": "building_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Meeting building; null for fully online sections."
+      },
+      {
+        "column_name": "section_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "delivery_mode",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "capacity",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "meeting_days",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "starts_at",
+        "data_type": "time without time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "ends_at",
+        "data_type": "time without time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "section_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "sections_course_id_term_id_section_number_key",
+        "columns": [
+          "course_id",
+          "term_id",
+          "section_number"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "sections_course_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "sections",
+        "columns": [
+          "course_id"
+        ],
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ]
+      },
+      {
+        "constraint_name": "sections_term_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "sections",
+        "columns": [
+          "term_id"
+        ],
+        "target_schema": "university",
+        "target_table": "terms",
+        "target_columns": [
+          "term_id"
+        ]
+      },
+      {
+        "constraint_name": "sections_faculty_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "sections",
+        "columns": [
+          "faculty_id"
+        ],
+        "target_schema": "university",
+        "target_table": "faculty",
+        "target_columns": [
+          "faculty_id"
+        ]
+      },
+      {
+        "constraint_name": "sections_building_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "sections",
+        "columns": [
+          "building_id"
+        ],
+        "target_schema": "university",
+        "target_table": "buildings",
+        "target_columns": [
+          "building_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "sections_pkey",
+        "columns": [
+          "section_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "sections_course_id_term_id_section_number_key",
+        "columns": [
+          "course_id",
+          "term_id",
+          "section_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_sections_course_term_idx",
+        "columns": [
+          "course_id",
+          "term_id"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "university_sections_faculty_idx",
+        "columns": [
+          "faculty_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "sections",
+        "source_columns": [
+          "course_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "sections",
+        "source_columns": [
+          "term_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "terms",
+        "target_columns": [
+          "term_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "sections",
+        "source_columns": [
+          "faculty_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "faculty",
+        "target_columns": [
+          "faculty_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "sections",
+        "source_columns": [
+          "building_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "buildings",
+        "target_columns": [
+          "building_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "enrollments",
+        "source_columns": [
+          "section_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "sections",
+        "target_columns": [
+          "section_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "assignments",
+        "source_columns": [
+          "section_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "sections",
+        "target_columns": [
+          "section_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The sections table stores information about scheduled offerings of catalog courses in a term. It tracks details such as the course, term, faculty, building, section number, delivery mode, capacity, status, meeting days, and times.",
+    "important_columns": [
+      "course_id",
+      "term_id",
+      "faculty_id",
+      "section_number",
+      "delivery_mode",
+      "status"
+    ],
+    "primary_key": [
+      "section_id"
+    ],
+    "declared_foreign_keys": [
+      "course_id -> courses.course_id",
+      "term_id -> terms.term_id",
+      "faculty_id -> faculty.faculty_id",
+      "building_id -> buildings.building_id"
+    ],
+    "tables_referencing_this": [
+      "enrollments.section_id -> section_id",
+      "assignments.section_id -> section_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing course offerings and enrollments by term",
+      "Tracking faculty workload and course scheduling",
+      "Monitoring section status and capacity utilization"
+    ],
+    "example_natural_language_questions": [
+      "Which courses are offered in a specific term?",
+      "Who is teaching a particular section?",
+      "What is the capacity and current enrollment of a section?",
+      "What are the meeting times for a section?"
+    ]
+  }
+}

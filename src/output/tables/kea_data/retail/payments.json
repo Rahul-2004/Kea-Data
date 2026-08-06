@@ -1,0 +1,169 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "payments",
+  "schema_hash": "ff053ac59a411fa44435efcffa8f7485c76e7a1fa618a8cab718bf3b97dbcba2",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "payments",
+    "table_comments": "One row represents a payment processing attempt against an order.",
+    "columns": [
+      {
+        "column_name": "payment_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.payments_payment_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "order_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "payment_reference",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "payment_method",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "processed_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "failure_code",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Processor decline or failure reason; normally null for successful payments."
+      }
+    ],
+    "primary_keys": [
+      "payment_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "payments_payment_reference_key",
+        "columns": [
+          "payment_reference"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "payments_order_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "payments",
+        "columns": [
+          "order_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "payments_pkey",
+        "columns": [
+          "payment_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "payments_payment_reference_key",
+        "columns": [
+          "payment_reference"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_payments_order_idx",
+        "columns": [
+          "order_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "payments",
+        "source_columns": [
+          "order_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "The payments table stores records of payment processing attempts against orders. Each row represents a single payment attempt, including details such as the payment method, status, and amount.",
+    "important_columns": [
+      "payment_id",
+      "order_id",
+      "payment_reference",
+      "payment_method",
+      "status",
+      "amount",
+      "processed_at"
+    ],
+    "primary_key": [
+      "payment_id"
+    ],
+    "declared_foreign_keys": [
+      "order_id -> sales_orders.order_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing payment success rates by method",
+      "Tracking payment processing times",
+      "Identifying common failure codes"
+    ],
+    "example_natural_language_questions": [
+      "What is the success rate of payments by method?",
+      "How long does it typically take to process a payment?",
+      "What are the most common payment failure codes?"
+    ]
+  }
+}

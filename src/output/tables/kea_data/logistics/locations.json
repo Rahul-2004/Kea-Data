@@ -1,0 +1,349 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "locations",
+  "schema_hash": "1c153ec5441302962bef5006a70856f23bde94bba4d8f15c6e54f1739b4b3c3a",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "locations",
+    "table_comments": "One row represents a physical or logical logistics location, optionally nested below a metro area.",
+    "columns": [
+      {
+        "column_name": "location_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.locations_location_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "region_id",
+        "data_type": "smallint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "parent_location_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional parent location used for metro-area or site hierarchy."
+      },
+      {
+        "column_name": "location_code",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "location_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "location_type",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Operational kind of location used by shipments and facilities."
+      },
+      {
+        "column_name": "address_line_1",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "city",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "postal_code",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "latitude",
+        "data_type": "numeric",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "longitude",
+        "data_type": "numeric",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "location_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "locations_location_code_key",
+        "columns": [
+          "location_code"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "locations_region_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "locations",
+        "columns": [
+          "region_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "regions",
+        "target_columns": [
+          "region_id"
+        ]
+      },
+      {
+        "constraint_name": "locations_parent_location_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "locations",
+        "columns": [
+          "parent_location_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "locations_pkey",
+        "columns": [
+          "location_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "locations_location_code_key",
+        "columns": [
+          "location_code"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "logistics_locations_region_idx",
+        "columns": [
+          "region_id"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "logistics_locations_parent_idx",
+        "columns": [
+          "parent_location_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "locations",
+        "source_columns": [
+          "region_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "regions",
+        "target_columns": [
+          "region_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "locations",
+        "source_columns": [
+          "parent_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "origin_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "destination_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "locations",
+        "source_columns": [
+          "parent_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "clients",
+        "source_columns": [
+          "billing_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "warehouses",
+        "source_columns": [
+          "location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "drivers",
+        "source_columns": [
+          "home_location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipment_events",
+        "source_columns": [
+          "location_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "locations",
+        "target_columns": [
+          "location_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "This table stores information about physical or logical logistics locations, which can be optionally nested below a metro area. It is used to manage and track various locations involved in logistics operations.",
+    "important_columns": [
+      "location_id",
+      "region_id",
+      "parent_location_id",
+      "location_code",
+      "location_name",
+      "location_type",
+      "city",
+      "active"
+    ],
+    "primary_key": [
+      "location_id"
+    ],
+    "declared_foreign_keys": [
+      "region_id -> regions.region_id",
+      "parent_location_id -> locations.location_id"
+    ],
+    "tables_referencing_this": [
+      "shipments.origin_location_id -> location_id",
+      "shipments.destination_location_id -> location_id",
+      "locations.parent_location_id -> location_id",
+      "clients.billing_location_id -> location_id",
+      "warehouses.location_id -> location_id",
+      "drivers.home_location_id -> location_id",
+      "shipment_events.location_id -> location_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing logistics location distribution and usage",
+      "Tracking the hierarchy and relationships between different logistics locations",
+      "Monitoring the active status and operational types of logistics locations"
+    ],
+    "example_natural_language_questions": [
+      "What are the different types of logistics locations and their distribution?",
+      "How are logistics locations hierarchically organized?",
+      "Which logistics locations are currently active and what are their operational types?"
+    ]
+  }
+}

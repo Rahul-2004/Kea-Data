@@ -1,0 +1,239 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "vehicles",
+  "schema_hash": "02ef7e7066345aefb4294a53907890a30bc3ef105065feed4469abcd746cdc92",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "vehicles",
+    "table_comments": "One row represents a carrier-operated vehicle that can be assigned to shipments.",
+    "columns": [
+      {
+        "column_name": "vehicle_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.vehicles_vehicle_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "carrier_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "home_warehouse_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional normal staging warehouse for the vehicle."
+      },
+      {
+        "column_name": "vehicle_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "vehicle_type",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "capacity_kg",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "model_year",
+        "data_type": "smallint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "vehicle_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "vehicles_vehicle_number_key",
+        "columns": [
+          "vehicle_number"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "vehicles_carrier_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "vehicles",
+        "columns": [
+          "carrier_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "carriers",
+        "target_columns": [
+          "carrier_id"
+        ]
+      },
+      {
+        "constraint_name": "vehicles_home_warehouse_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "vehicles",
+        "columns": [
+          "home_warehouse_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "warehouses",
+        "target_columns": [
+          "warehouse_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "vehicles_pkey",
+        "columns": [
+          "vehicle_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "vehicles_vehicle_number_key",
+        "columns": [
+          "vehicle_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "logistics_vehicles_carrier_idx",
+        "columns": [
+          "carrier_id"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "logistics_vehicles_warehouse_idx",
+        "columns": [
+          "home_warehouse_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "vehicles",
+        "source_columns": [
+          "carrier_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "carriers",
+        "target_columns": [
+          "carrier_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "vehicles",
+        "source_columns": [
+          "home_warehouse_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "warehouses",
+        "target_columns": [
+          "warehouse_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipments",
+        "source_columns": [
+          "assigned_vehicle_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "vehicles",
+        "target_columns": [
+          "vehicle_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "drivers",
+        "source_columns": [
+          "default_vehicle_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "vehicles",
+        "target_columns": [
+          "vehicle_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The vehicles table stores information about carrier-operated vehicles that can be assigned to shipments. It tracks details such as vehicle number, type, capacity, and model year, and indicates whether the vehicle is active.",
+    "important_columns": [
+      "vehicle_id",
+      "carrier_id",
+      "vehicle_number",
+      "vehicle_type",
+      "capacity_kg",
+      "active"
+    ],
+    "primary_key": [
+      "vehicle_id"
+    ],
+    "declared_foreign_keys": [
+      "carrier_id -> carriers.carrier_id",
+      "home_warehouse_id -> warehouses.warehouse_id"
+    ],
+    "tables_referencing_this": [
+      "shipments.assigned_vehicle_id -> vehicle_id",
+      "drivers.default_vehicle_id -> vehicle_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing vehicle utilization and performance",
+      "Tracking vehicle maintenance and operational status",
+      "Evaluating the efficiency of different vehicle types"
+    ],
+    "example_natural_language_questions": [
+      "What is the average capacity of vehicles by type?",
+      "How many active vehicles are there per carrier?",
+      "Which vehicles are most frequently assigned to shipments?"
+    ]
+  }
+}

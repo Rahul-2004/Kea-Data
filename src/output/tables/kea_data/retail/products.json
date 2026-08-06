@@ -1,0 +1,260 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "products",
+  "schema_hash": "f48f9106812e8b26b7695ea1aed25a11d9e2dc62160f5f509587225990daf334",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "products",
+    "table_comments": "One row represents a sellable retail product and its default supplier and merchandise category.",
+    "columns": [
+      {
+        "column_name": "product_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.products_product_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "category_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "supplier_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "sku",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "product_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "brand",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "unit_cost",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Supplier acquisition cost per unit."
+      },
+      {
+        "column_name": "list_price",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Standard pre-discount retail price per unit."
+      },
+      {
+        "column_name": "weight_kg",
+        "data_type": "numeric",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "discontinued_on",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "product_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "products_sku_key",
+        "columns": [
+          "sku"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "products_category_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "products",
+        "columns": [
+          "category_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "product_categories",
+        "target_columns": [
+          "category_id"
+        ]
+      },
+      {
+        "constraint_name": "products_supplier_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "products",
+        "columns": [
+          "supplier_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "suppliers",
+        "target_columns": [
+          "supplier_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "products_pkey",
+        "columns": [
+          "product_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "products_sku_key",
+        "columns": [
+          "sku"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_products_category_idx",
+        "columns": [
+          "category_id"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "retail_products_supplier_idx",
+        "columns": [
+          "supplier_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "products",
+        "source_columns": [
+          "category_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "product_categories",
+        "target_columns": [
+          "category_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "products",
+        "source_columns": [
+          "supplier_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "suppliers",
+        "target_columns": [
+          "supplier_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "order_items",
+        "source_columns": [
+          "product_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "inventory_stock",
+        "source_columns": [
+          "product_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "This table stores information about sellable retail products, including their default supplier and merchandise category. It is used to manage product details, pricing, and availability in a retail environment.",
+    "important_columns": [
+      "product_id",
+      "sku",
+      "product_name",
+      "unit_cost",
+      "list_price",
+      "active"
+    ],
+    "primary_key": [
+      "product_id"
+    ],
+    "declared_foreign_keys": [
+      "category_id -> product_categories.category_id",
+      "supplier_id -> suppliers.supplier_id"
+    ],
+    "tables_referencing_this": [
+      "order_items.product_id -> product_id",
+      "inventory_stock.product_id -> product_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing product performance and profitability",
+      "Tracking inventory levels and stock availability",
+      "Evaluating supplier performance based on product sales"
+    ],
+    "example_natural_language_questions": [
+      "What are the top-selling products by revenue?",
+      "Which products have the highest profit margins?",
+      "How does the inventory level of each product compare to its sales?"
+    ]
+  }
+}

@@ -1,0 +1,193 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "assignment_submissions",
+  "schema_hash": "84d33fbaff3985633b556a406bca48947d9778128066563badfe8ad5589bc9f9",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "assignment_submissions",
+    "table_comments": "One row represents one student submission or missing record for an assignment.",
+    "columns": [
+      {
+        "column_name": "submission_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.assignment_submissions_submission_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "assignment_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "student_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "submitted_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Actual submission timestamp; null for missing or excused work."
+      },
+      {
+        "column_name": "score",
+        "data_type": "numeric",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Awarded points; null until graded or when excused."
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "feedback",
+        "data_type": "text",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "submission_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "assignment_submissions_assignment_id_student_id_key",
+        "columns": [
+          "assignment_id",
+          "student_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "assignment_submissions_assignment_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "assignment_submissions",
+        "columns": [
+          "assignment_id"
+        ],
+        "target_schema": "university",
+        "target_table": "assignments",
+        "target_columns": [
+          "assignment_id"
+        ]
+      },
+      {
+        "constraint_name": "assignment_submissions_student_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "assignment_submissions",
+        "columns": [
+          "student_id"
+        ],
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "assignment_submissions_pkey",
+        "columns": [
+          "submission_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "assignment_submissions_assignment_id_student_id_key",
+        "columns": [
+          "assignment_id",
+          "student_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_submissions_student_idx",
+        "columns": [
+          "student_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "assignment_submissions",
+        "source_columns": [
+          "assignment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "assignments",
+        "target_columns": [
+          "assignment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "assignment_submissions",
+        "source_columns": [
+          "student_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "This table stores student assignment submissions, including information about when submissions were made, their scores, and any feedback provided. It also tracks missing or excused work by allowing null values for submission timestamps and scores.",
+    "important_columns": [
+      "submission_id",
+      "assignment_id",
+      "student_id",
+      "submitted_at",
+      "score",
+      "status"
+    ],
+    "primary_key": [
+      "submission_id"
+    ],
+    "declared_foreign_keys": [
+      "assignment_id -> assignments.assignment_id",
+      "student_id -> students.student_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing student performance on assignments",
+      "Tracking submission trends and patterns",
+      "Evaluating the effectiveness of feedback provided"
+    ],
+    "example_natural_language_questions": [
+      "What is the average score for each assignment?",
+      "How many students submitted their assignments on time?",
+      "What is the most common feedback provided for assignments?"
+    ]
+  }
+}

@@ -1,0 +1,177 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "shipment_items",
+  "schema_hash": "e28f17aac48a81cbf4963c1eb6c901b68194e8ab1b2753d76df366fd8b8af124",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "shipment_items",
+    "table_comments": "One row represents one product quantity inside a shipment; it is the shipment-to-product junction.",
+    "columns": [
+      {
+        "column_name": "shipment_item_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('logistics.shipment_items_shipment_item_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "shipment_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "product_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "quantity",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "unit_declared_value",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Declared value per unit at the time of shipment."
+      }
+    ],
+    "primary_keys": [
+      "shipment_item_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "shipment_items_shipment_id_product_id_key",
+        "columns": [
+          "shipment_id",
+          "product_id"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "shipment_items_shipment_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipment_items",
+        "columns": [
+          "shipment_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ]
+      },
+      {
+        "constraint_name": "shipment_items_product_id_fkey",
+        "type": "f",
+        "schema": "logistics",
+        "table_name": "shipment_items",
+        "columns": [
+          "product_id"
+        ],
+        "target_schema": "logistics",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "shipment_items_pkey",
+        "columns": [
+          "shipment_item_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "shipment_items_shipment_id_product_id_key",
+        "columns": [
+          "shipment_id",
+          "product_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "logistics_shipment_items_product_idx",
+        "columns": [
+          "product_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipment_items",
+        "source_columns": [
+          "shipment_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "shipments",
+        "target_columns": [
+          "shipment_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "shipment_items",
+        "source_columns": [
+          "product_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "products",
+        "target_columns": [
+          "product_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "The shipment_items table stores information about the products and their quantities within a shipment. It serves as a junction table between shipments and products, allowing for the tracking of multiple products within a single shipment.",
+    "important_columns": [
+      "shipment_id",
+      "product_id",
+      "quantity",
+      "unit_declared_value"
+    ],
+    "primary_key": [
+      "shipment_item_id"
+    ],
+    "declared_foreign_keys": [
+      "shipment_id -> shipments.shipment_id",
+      "product_id -> products.product_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing the distribution of products within shipments",
+      "Calculating the total declared value of products in a shipment",
+      "Tracking the quantity of specific products across multiple shipments"
+    ],
+    "example_natural_language_questions": [
+      "What is the total quantity of product X in all shipments?",
+      "What is the average declared value per unit for products in a specific shipment?",
+      "Which shipments contain the highest quantity of product Y?"
+    ]
+  }
+}

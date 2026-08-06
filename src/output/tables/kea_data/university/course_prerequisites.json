@@ -1,0 +1,149 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "course_prerequisites",
+  "schema_hash": "cb9d1e57694597f5369c7389c176c28016bdc07b8a457296b19db926e28d6886",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "course_prerequisites",
+    "table_comments": "One row represents a prerequisite course requirement for another course; it is a self-referencing course junction.",
+    "columns": [
+      {
+        "column_name": "course_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "prerequisite_course_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "minimum_grade",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Minimum accepted grade in the prerequisite course."
+      }
+    ],
+    "primary_keys": [
+      "course_id",
+      "prerequisite_course_id"
+    ],
+    "unique_constraints": [],
+    "foreign_keys": [
+      {
+        "constraint_name": "course_prerequisites_course_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "course_prerequisites",
+        "columns": [
+          "course_id"
+        ],
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ]
+      },
+      {
+        "constraint_name": "course_prerequisites_prerequisite_course_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "course_prerequisites",
+        "columns": [
+          "prerequisite_course_id"
+        ],
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "course_prerequisites_pkey",
+        "columns": [
+          "course_id",
+          "prerequisite_course_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_prerequisites_prereq_idx",
+        "columns": [
+          "prerequisite_course_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "course_prerequisites",
+        "source_columns": [
+          "course_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "course_prerequisites",
+        "source_columns": [
+          "prerequisite_course_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "courses",
+        "target_columns": [
+          "course_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": []
+  },
+  "description": {
+    "purpose": "This table stores prerequisite course requirements for other courses. It is a self-referencing junction table that links courses to their prerequisites.",
+    "important_columns": [
+      "course_id",
+      "prerequisite_course_id",
+      "minimum_grade"
+    ],
+    "primary_key": [
+      "course_id",
+      "prerequisite_course_id"
+    ],
+    "declared_foreign_keys": [
+      "course_id -> courses.course_id",
+      "prerequisite_course_id -> courses.course_id"
+    ],
+    "tables_referencing_this": [],
+    "likely_analytical_use_cases": [
+      "Analyzing course prerequisite structures",
+      "Identifying common prerequisite patterns",
+      "Evaluating course accessibility based on prerequisites"
+    ],
+    "example_natural_language_questions": [
+      "What are the prerequisites for a given course?",
+      "Which courses require a specific course as a prerequisite?",
+      "What is the minimum grade required for a specific prerequisite course?"
+    ]
+  }
+}

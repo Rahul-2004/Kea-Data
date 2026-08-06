@@ -1,0 +1,339 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "sales_orders",
+  "schema_hash": "2d1225b2c4484fea0326cd932b3dbf9fb1b3f6544ced79191fa71c477f47ad13",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "sales_orders",
+    "table_comments": "One row represents a customer purchase attempt across store and digital channels.",
+    "columns": [
+      {
+        "column_name": "order_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.sales_orders_order_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "customer_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "store_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "shipping_address_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Required only for digital delivery orders; null for in-store purchases."
+      },
+      {
+        "column_name": "order_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "channel",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "ordered_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "cancelled_at",
+        "data_type": "timestamp with time zone",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "subtotal_amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "discount_amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": "0",
+        "comment": null
+      },
+      {
+        "column_name": "tax_amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": "0",
+        "comment": null
+      },
+      {
+        "column_name": "shipping_amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": "0",
+        "comment": null
+      },
+      {
+        "column_name": "total_amount",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Charged order total after discounts, tax, and shipping."
+      }
+    ],
+    "primary_keys": [
+      "order_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "sales_orders_order_number_key",
+        "columns": [
+          "order_number"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "sales_orders_customer_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "sales_orders",
+        "columns": [
+          "customer_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "customers",
+        "target_columns": [
+          "customer_id"
+        ]
+      },
+      {
+        "constraint_name": "sales_orders_store_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "sales_orders",
+        "columns": [
+          "store_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "stores",
+        "target_columns": [
+          "store_id"
+        ]
+      },
+      {
+        "constraint_name": "sales_orders_shipping_address_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "sales_orders",
+        "columns": [
+          "shipping_address_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "customer_addresses",
+        "target_columns": [
+          "address_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "sales_orders_pkey",
+        "columns": [
+          "order_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "sales_orders_order_number_key",
+        "columns": [
+          "order_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_orders_customer_date_idx",
+        "columns": [
+          "customer_id",
+          "ordered_at"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "retail_orders_store_date_idx",
+        "columns": [
+          "store_id",
+          "ordered_at"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "retail_orders_status_date_idx",
+        "columns": [
+          "status",
+          "ordered_at"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "sales_orders",
+        "source_columns": [
+          "customer_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "customers",
+        "target_columns": [
+          "customer_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "sales_orders",
+        "source_columns": [
+          "store_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "stores",
+        "target_columns": [
+          "store_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "sales_orders",
+        "source_columns": [
+          "shipping_address_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "customer_addresses",
+        "target_columns": [
+          "address_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "payments",
+        "source_columns": [
+          "order_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "order_items",
+        "source_columns": [
+          "order_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "shipments",
+        "source_columns": [
+          "order_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "sales_orders",
+        "target_columns": [
+          "order_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The sales_orders table stores information about customer purchase attempts across store and digital channels. It records details such as order status, timestamps, and financial information.",
+    "important_columns": [
+      "order_id",
+      "customer_id",
+      "store_id",
+      "shipping_address_id",
+      "order_number",
+      "status",
+      "ordered_at",
+      "total_amount"
+    ],
+    "primary_key": [
+      "order_id"
+    ],
+    "declared_foreign_keys": [
+      "customer_id -> customers.customer_id",
+      "store_id -> stores.store_id",
+      "shipping_address_id -> customer_addresses.address_id"
+    ],
+    "tables_referencing_this": [
+      "payments.order_id -> order_id",
+      "order_items.order_id -> order_id",
+      "shipments.order_id -> order_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing monthly sales trends",
+      "Tracking order status and fulfillment times",
+      "Evaluating customer spending patterns"
+    ],
+    "example_natural_language_questions": [
+      "What is the total revenue by customer?",
+      "How many orders were placed last month?",
+      "What is the average order value by channel?"
+    ]
+  }
+}

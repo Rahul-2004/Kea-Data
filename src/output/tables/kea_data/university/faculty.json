@@ -1,0 +1,337 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "faculty",
+  "schema_hash": "2c9472129aa34d1ae96abe46193b4b7b274d5b2c7d9572bca99e723f5d8c195f",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "faculty",
+    "table_comments": "One row represents an instructor or academic staff member and their optional faculty manager.",
+    "columns": [
+      {
+        "column_name": "faculty_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.faculty_faculty_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "department_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "primary_building_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional primary office building."
+      },
+      {
+        "column_name": "manager_faculty_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional reporting manager in the faculty leadership hierarchy."
+      },
+      {
+        "column_name": "employee_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "first_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "last_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "email",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "rank",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "hired_on",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "left_on",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "annual_salary",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "faculty_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "faculty_employee_number_key",
+        "columns": [
+          "employee_number"
+        ]
+      },
+      {
+        "name": "faculty_email_key",
+        "columns": [
+          "email"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "faculty_department_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "faculty",
+        "columns": [
+          "department_id"
+        ],
+        "target_schema": "university",
+        "target_table": "departments",
+        "target_columns": [
+          "department_id"
+        ]
+      },
+      {
+        "constraint_name": "faculty_primary_building_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "faculty",
+        "columns": [
+          "primary_building_id"
+        ],
+        "target_schema": "university",
+        "target_table": "buildings",
+        "target_columns": [
+          "building_id"
+        ]
+      },
+      {
+        "constraint_name": "faculty_manager_faculty_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "faculty",
+        "columns": [
+          "manager_faculty_id"
+        ],
+        "target_schema": "university",
+        "target_table": "faculty",
+        "target_columns": [
+          "faculty_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "faculty_pkey",
+        "columns": [
+          "faculty_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "faculty_employee_number_key",
+        "columns": [
+          "employee_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "faculty_email_key",
+        "columns": [
+          "email"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_faculty_department_idx",
+        "columns": [
+          "department_id"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "university_faculty_manager_idx",
+        "columns": [
+          "manager_faculty_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "faculty",
+        "source_columns": [
+          "department_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "departments",
+        "target_columns": [
+          "department_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "faculty",
+        "source_columns": [
+          "primary_building_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "buildings",
+        "target_columns": [
+          "building_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "faculty",
+        "source_columns": [
+          "manager_faculty_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "faculty",
+        "target_columns": [
+          "faculty_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "sections",
+        "source_columns": [
+          "faculty_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "faculty",
+        "target_columns": [
+          "faculty_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "faculty",
+        "source_columns": [
+          "manager_faculty_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "faculty",
+        "target_columns": [
+          "faculty_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "student_advisors",
+        "source_columns": [
+          "faculty_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "faculty",
+        "target_columns": [
+          "faculty_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The faculty table stores information about instructors and academic staff members, including their personal details, department, primary office building, and reporting manager. It also tracks their employment status, such as hire date, termination date, salary, and active status.",
+    "important_columns": [
+      "faculty_id",
+      "department_id",
+      "employee_number",
+      "first_name",
+      "last_name",
+      "email",
+      "rank",
+      "hired_on",
+      "annual_salary",
+      "active"
+    ],
+    "primary_key": [
+      "faculty_id"
+    ],
+    "declared_foreign_keys": [
+      "department_id -> departments.department_id",
+      "primary_building_id -> buildings.building_id",
+      "manager_faculty_id -> faculty.faculty_id"
+    ],
+    "tables_referencing_this": [
+      "sections.faculty_id -> faculty_id",
+      "faculty.manager_faculty_id -> faculty_id",
+      "student_advisors.faculty_id -> faculty_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing faculty distribution across departments",
+      "Tracking faculty hiring and termination trends",
+      "Evaluating faculty salary distribution and growth"
+    ],
+    "example_natural_language_questions": [
+      "What is the average salary of faculty members in each department?",
+      "How many faculty members were hired and terminated last year?",
+      "Which departments have the highest number of active faculty members?"
+    ]
+  }
+}

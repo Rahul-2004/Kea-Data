@@ -1,0 +1,200 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "buildings",
+  "schema_hash": "e89d8129a0b7d9ccf739ad8cdc1bc283c47b5fecdfc2de2792e4244c3ace388a",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "buildings",
+    "table_comments": "One row represents a physical building on a campus.",
+    "columns": [
+      {
+        "column_name": "building_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.buildings_building_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "campus_id",
+        "data_type": "smallint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "building_code",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "building_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "building_type",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "capacity",
+        "data_type": "integer",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Planning capacity for the whole building, not a classroom seat count."
+      },
+      {
+        "column_name": "opened_on",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "building_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "buildings_building_code_key",
+        "columns": [
+          "building_code"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "buildings_campus_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "buildings",
+        "columns": [
+          "campus_id"
+        ],
+        "target_schema": "university",
+        "target_table": "campuses",
+        "target_columns": [
+          "campus_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "buildings_pkey",
+        "columns": [
+          "building_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "buildings_building_code_key",
+        "columns": [
+          "building_code"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_buildings_campus_idx",
+        "columns": [
+          "campus_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "buildings",
+        "source_columns": [
+          "campus_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "campuses",
+        "target_columns": [
+          "campus_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "sections",
+        "source_columns": [
+          "building_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "buildings",
+        "target_columns": [
+          "building_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "faculty",
+        "source_columns": [
+          "primary_building_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "buildings",
+        "target_columns": [
+          "building_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The buildings table stores information about physical buildings on a campus, including their codes, names, types, capacities, and opening dates. It is used to manage and organize campus infrastructure.",
+    "important_columns": [
+      "building_id",
+      "building_code",
+      "building_name",
+      "building_type",
+      "capacity",
+      "opened_on"
+    ],
+    "primary_key": [
+      "building_id"
+    ],
+    "declared_foreign_keys": [
+      "campus_id -> campuses.campus_id"
+    ],
+    "tables_referencing_this": [
+      "sections.building_id -> building_id",
+      "faculty.primary_building_id -> building_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing building utilization and capacity planning",
+      "Tracking building performance and maintenance needs"
+    ],
+    "example_natural_language_questions": [
+      "What is the total capacity of all buildings on campus?",
+      "Which buildings have the highest utilization rates?"
+    ]
+  }
+}

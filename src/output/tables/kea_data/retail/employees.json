@@ -1,0 +1,270 @@
+{
+  "database": "kea_data",
+  "schema": "retail",
+  "table": "employees",
+  "schema_hash": "a1e6dbcbe841a9910aef694e24a2e0872e5635cb6ffc4da2cbd5ef9e28c1fee5",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "retail",
+    "table_name": "employees",
+    "table_comments": "One row represents an employee, with an optional reporting manager in the same employee hierarchy.",
+    "columns": [
+      {
+        "column_name": "employee_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('retail.employees_employee_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "store_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Assigned home store; null for corporate employees."
+      },
+      {
+        "column_name": "manager_employee_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional direct manager; self-referencing employee hierarchy."
+      },
+      {
+        "column_name": "employee_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "first_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "last_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "email",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "job_title",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "hired_on",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "terminated_on",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "hourly_rate",
+        "data_type": "numeric",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "employee_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "employees_employee_number_key",
+        "columns": [
+          "employee_number"
+        ]
+      },
+      {
+        "name": "employees_email_key",
+        "columns": [
+          "email"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "employees_store_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "employees",
+        "columns": [
+          "store_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "stores",
+        "target_columns": [
+          "store_id"
+        ]
+      },
+      {
+        "constraint_name": "employees_manager_employee_id_fkey",
+        "type": "f",
+        "schema": "retail",
+        "table_name": "employees",
+        "columns": [
+          "manager_employee_id"
+        ],
+        "target_schema": "retail",
+        "target_table": "employees",
+        "target_columns": [
+          "employee_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "employees_pkey",
+        "columns": [
+          "employee_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "employees_employee_number_key",
+        "columns": [
+          "employee_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "employees_email_key",
+        "columns": [
+          "email"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "retail_employees_store_idx",
+        "columns": [
+          "store_id"
+        ],
+        "is_unique": false
+      },
+      {
+        "name": "retail_employees_manager_idx",
+        "columns": [
+          "manager_employee_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "employees",
+        "source_columns": [
+          "store_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "stores",
+        "target_columns": [
+          "store_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "employees",
+        "source_columns": [
+          "manager_employee_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "employees",
+        "target_columns": [
+          "employee_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "retail",
+        "source_table": "employees",
+        "source_columns": [
+          "manager_employee_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "retail",
+        "target_table": "employees",
+        "target_columns": [
+          "employee_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "This table stores employee information, including their personal details, job roles, and organizational hierarchy. It also tracks their employment status and compensation.",
+    "important_columns": [
+      "employee_id",
+      "store_id",
+      "manager_employee_id",
+      "employee_number",
+      "first_name",
+      "last_name",
+      "email",
+      "job_title",
+      "hired_on",
+      "terminated_on",
+      "hourly_rate",
+      "active"
+    ],
+    "primary_key": [
+      "employee_id"
+    ],
+    "declared_foreign_keys": [
+      "store_id -> stores.store_id",
+      "manager_employee_id -> employees.employee_id"
+    ],
+    "tables_referencing_this": [
+      "employees.manager_employee_id -> employee_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing employee turnover rates",
+      "Tracking employee performance metrics",
+      "Evaluating organizational hierarchy and structure"
+    ],
+    "example_natural_language_questions": [
+      "What is the average hourly rate by job title?",
+      "How many employees were hired last month?",
+      "What is the distribution of employees across different stores?"
+    ]
+  }
+}

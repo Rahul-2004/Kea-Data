@@ -1,0 +1,271 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "students",
+  "schema_hash": "1e9c36317a58ac10536ed17d02bee015834bc0559bc1b2a6709a1ca56fb0e6c3",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "students",
+    "table_comments": "One row represents a student record with an optional declared academic program.",
+    "columns": [
+      {
+        "column_name": "student_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.students_student_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "declared_program_id",
+        "data_type": "bigint",
+        "is_nullable": true,
+        "default": null,
+        "comment": "Optional current declared program; null for undeclared students."
+      },
+      {
+        "column_name": "student_number",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "first_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "last_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "email",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "birth_date",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "admitted_on",
+        "data_type": "date",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "expected_graduation_date",
+        "data_type": "date",
+        "is_nullable": true,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "academic_status",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Current student lifecycle status."
+      },
+      {
+        "column_name": "international_student",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "false",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "student_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "students_student_number_key",
+        "columns": [
+          "student_number"
+        ]
+      },
+      {
+        "name": "students_email_key",
+        "columns": [
+          "email"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "students_declared_program_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "students",
+        "columns": [
+          "declared_program_id"
+        ],
+        "target_schema": "university",
+        "target_table": "programs",
+        "target_columns": [
+          "program_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "students_pkey",
+        "columns": [
+          "student_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "students_student_number_key",
+        "columns": [
+          "student_number"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "students_email_key",
+        "columns": [
+          "email"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_students_program_idx",
+        "columns": [
+          "declared_program_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "students",
+        "source_columns": [
+          "declared_program_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "programs",
+        "target_columns": [
+          "program_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "enrollments",
+        "source_columns": [
+          "student_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "student_advisors",
+        "source_columns": [
+          "student_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "assignment_submissions",
+        "source_columns": [
+          "student_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "scholarships",
+        "source_columns": [
+          "student_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "students",
+        "target_columns": [
+          "student_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "This table stores student records, including personal information, academic status, and declared academic programs. It serves as the central repository for student data within the university system.",
+    "important_columns": [
+      "student_id",
+      "student_number",
+      "first_name",
+      "last_name",
+      "email",
+      "academic_status",
+      "declared_program_id"
+    ],
+    "primary_key": [
+      "student_id"
+    ],
+    "declared_foreign_keys": [
+      "declared_program_id -> programs.program_id"
+    ],
+    "tables_referencing_this": [
+      "enrollments.student_id -> student_id",
+      "student_advisors.student_id -> student_id",
+      "assignment_submissions.student_id -> student_id",
+      "scholarships.student_id -> student_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing student enrollment trends",
+      "Tracking student academic progress",
+      "Identifying international student demographics",
+      "Evaluating student advisor assignments"
+    ],
+    "example_natural_language_questions": [
+      "What is the distribution of students by declared program?",
+      "How many international students are currently enrolled?",
+      "What is the average time to graduation for students admitted in a specific year?",
+      "Which advisors have the highest number of advisees?"
+    ]
+  }
+}

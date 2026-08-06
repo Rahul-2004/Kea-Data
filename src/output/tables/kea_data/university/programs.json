@@ -1,0 +1,211 @@
+{
+  "database": "kea_data",
+  "schema": "university",
+  "table": "programs",
+  "schema_hash": "d16ff8853e7608711e51818e8f08861e2b60a9229d09c0a51dc020a7e3915ff2",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "university",
+    "table_name": "programs",
+    "table_comments": "One row represents a degree or certificate program owned by a department.",
+    "columns": [
+      {
+        "column_name": "program_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": "nextval('university.programs_program_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "department_id",
+        "data_type": "bigint",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "program_code",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "program_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "degree_level",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "required_credits",
+        "data_type": "numeric",
+        "is_nullable": false,
+        "default": null,
+        "comment": "Credits required for a student to complete the program."
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "program_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "programs_program_code_key",
+        "columns": [
+          "program_code"
+        ]
+      },
+      {
+        "name": "programs_department_id_program_name_key",
+        "columns": [
+          "department_id",
+          "program_name"
+        ]
+      }
+    ],
+    "foreign_keys": [
+      {
+        "constraint_name": "programs_department_id_fkey",
+        "type": "f",
+        "schema": "university",
+        "table_name": "programs",
+        "columns": [
+          "department_id"
+        ],
+        "target_schema": "university",
+        "target_table": "departments",
+        "target_columns": [
+          "department_id"
+        ]
+      }
+    ],
+    "indexes": [
+      {
+        "name": "programs_pkey",
+        "columns": [
+          "program_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "programs_program_code_key",
+        "columns": [
+          "program_code"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "programs_department_id_program_name_key",
+        "columns": [
+          "department_id",
+          "program_name"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "university_programs_department_idx",
+        "columns": [
+          "department_id"
+        ],
+        "is_unique": false
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "programs",
+        "source_columns": [
+          "department_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "departments",
+        "target_columns": [
+          "department_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "students",
+        "source_columns": [
+          "declared_program_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "programs",
+        "target_columns": [
+          "program_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      },
+      {
+        "source_database": "kea_data",
+        "source_schema": "university",
+        "source_table": "scholarships",
+        "source_columns": [
+          "program_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "university",
+        "target_table": "programs",
+        "target_columns": [
+          "program_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The programs table stores information about degree or certificate programs offered by departments within the university. It tracks the program's code, name, degree level, required credits, and active status.",
+    "important_columns": [
+      "program_id",
+      "department_id",
+      "program_code",
+      "program_name",
+      "degree_level",
+      "required_credits",
+      "active"
+    ],
+    "primary_key": [
+      "program_id"
+    ],
+    "declared_foreign_keys": [
+      "department_id -> departments.department_id"
+    ],
+    "tables_referencing_this": [
+      "students.declared_program_id -> program_id",
+      "scholarships.program_id -> program_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing the distribution of programs by department and degree level",
+      "Tracking the number of active programs and their required credits",
+      "Identifying programs with the highest number of students"
+    ],
+    "example_natural_language_questions": [
+      "What are the programs offered by each department?",
+      "How many credits are required for each program?",
+      "Which programs are currently active?"
+    ]
+  }
+}

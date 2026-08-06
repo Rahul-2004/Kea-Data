@@ -1,0 +1,144 @@
+{
+  "database": "kea_data",
+  "schema": "logistics",
+  "table": "regions",
+  "schema_hash": "b1946d72e79d55cf66cf6cf56a8ea9abefa9364314d124cd49a783e843c8a74a",
+  "metadata": {
+    "database_name": "kea_data",
+    "schema_name": "logistics",
+    "table_name": "regions",
+    "table_comments": "One row represents a country subdivision or operating region used for logistics locations.",
+    "columns": [
+      {
+        "column_name": "region_id",
+        "data_type": "smallint",
+        "is_nullable": false,
+        "default": "nextval('logistics.regions_region_id_seq'::regclass)",
+        "comment": null
+      },
+      {
+        "column_name": "country_code",
+        "data_type": "character",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "region_code",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "region_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": null
+      },
+      {
+        "column_name": "timezone_name",
+        "data_type": "text",
+        "is_nullable": false,
+        "default": null,
+        "comment": "IANA timezone name used to interpret local delivery commitments."
+      },
+      {
+        "column_name": "active",
+        "data_type": "boolean",
+        "is_nullable": false,
+        "default": "true",
+        "comment": null
+      }
+    ],
+    "primary_keys": [
+      "region_id"
+    ],
+    "unique_constraints": [
+      {
+        "name": "regions_region_code_key",
+        "columns": [
+          "region_code"
+        ]
+      },
+      {
+        "name": "regions_country_code_region_name_key",
+        "columns": [
+          "country_code",
+          "region_name"
+        ]
+      }
+    ],
+    "foreign_keys": [],
+    "indexes": [
+      {
+        "name": "regions_pkey",
+        "columns": [
+          "region_id"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "regions_region_code_key",
+        "columns": [
+          "region_code"
+        ],
+        "is_unique": true
+      },
+      {
+        "name": "regions_country_code_region_name_key",
+        "columns": [
+          "country_code",
+          "region_name"
+        ],
+        "is_unique": true
+      }
+    ]
+  },
+  "relationships": {
+    "outgoing": [],
+    "incoming": [
+      {
+        "source_database": "kea_data",
+        "source_schema": "logistics",
+        "source_table": "locations",
+        "source_columns": [
+          "region_id"
+        ],
+        "target_database": "kea_data",
+        "target_schema": "logistics",
+        "target_table": "regions",
+        "target_columns": [
+          "region_id"
+        ],
+        "relationship_type": "declared_foreign_key"
+      }
+    ]
+  },
+  "description": {
+    "purpose": "The regions table stores information about country subdivisions or operating regions used for logistics locations. It includes details such as region codes, names, and timezone information.",
+    "important_columns": [
+      "region_id",
+      "country_code",
+      "region_code",
+      "region_name",
+      "timezone_name"
+    ],
+    "primary_key": [
+      "region_id"
+    ],
+    "declared_foreign_keys": [],
+    "tables_referencing_this": [
+      "locations.region_id -> region_id"
+    ],
+    "likely_analytical_use_cases": [
+      "Analyzing logistics operations by region",
+      "Tracking delivery commitments based on timezone information"
+    ],
+    "example_natural_language_questions": [
+      "What are the active regions in a specific country?",
+      "How many locations are there in each region?"
+    ]
+  }
+}
