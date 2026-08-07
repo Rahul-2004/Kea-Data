@@ -36,7 +36,7 @@ class LogicalPlanValidator:
         self._validate_having_and_ordering(plan, errors)
         self._validate_concept_bindings(plan, context, errors)
         self._validate_payment_policies(plan, context, errors)
-        self._warn_on_unknown_sample_values(plan, context, warnings)
+        self._warn_on_unknown_sample_values(plan, context, errors, warnings)
         return PlanValidationResult(valid=not errors, errors=self._unique(errors), warnings=self._unique(warnings))
 
     def _validate_column(self, reference: ColumnRef, context: SchemaContext, errors: list[str]) -> None:
@@ -57,7 +57,13 @@ class LogicalPlanValidator:
             
             if step.relationship:
                 if step.relationship == "one_to_many":
-                    errors.append(f"Fanout warning: {step.source_table} to {step.target_table} is one-to-many.")
+                    # For now, unless we have explicit pre-aggregation or DISTINCT handling, flag as unsafe fanout
+                    # Check if there are aggregations that could be multiplied
+                    has_unsafe_agg = any(agg.function in {"sum", "count"} and not agg.distinct for agg in plan.aggregations)
+                    if has_unsafe_agg:
+                        errors.append(f"Unsafe fanout error: {step.source_table} to {step.target_table} is one-to-many, which alters SUM/COUNT metrics.")
+                    else:
+                        warnings.append(f"Fanout warning: {step.source_table} to {step.target_table} is one-to-many.")
         valid_tables = [table for table in plan.required_tables if table in context.table_map()]
         if len(valid_tables) < 2:
             return
@@ -160,15 +166,20 @@ class LogicalPlanValidator:
     def _validate_derived(plan: LogicalPlan, errors: list[str]) -> None:
         available = {aggregation.output_name for aggregation in plan.aggregations}
         for calculation in plan.derived_calculations:
-            # Check old format
             if calculation.kind in {"ratio", "percentage"}:
                 if not calculation.numerator or not calculation.denominator:
                     errors.append(f"Undefined ratio: {calculation.output_name} requires numerator and denominator.")
                     continue
                 if calculation.numerator not in available or calculation.denominator not in available:
                     errors.append(f"Undefined ratio: {calculation.output_name} references unknown numerator or denominator.")
+                
+                # Check population mismatches
+                if calculation.numerator_population and calculation.denominator_population:
+                    if calculation.numerator_population.entity_concept != calculation.denominator_population.entity_concept:
+                        errors.append(f"Population mismatch: {calculation.output_name} numerator entity {calculation.numerator_population.entity_concept} differs from denominator entity {calculation.denominator_population.entity_concept}.")
+                    if calculation.eligible_population:
+                        pass # Could add deeper checks here
             
-            # Check dependencies
             for dep in calculation.dependencies:
                 if dep not in available and dep not in {c.output_name for c in plan.derived_calculations if c != calculation}:
                     errors.append(f"Undefined dependency: {calculation.output_name} references unknown {dep}.")
@@ -218,15 +229,27 @@ class LogicalPlanValidator:
             if not context.column(policy.table, policy.status_column):
                 errors.append(f"Payment policy references unknown status_column {policy.status_column} in {policy.table}.")
 
-    def _warn_on_unknown_sample_values(self, plan: LogicalPlan, context: SchemaContext, warnings: list[str]) -> None:
+    def _warn_on_unknown_sample_values(self, plan: LogicalPlan, context: SchemaContext, errors: list[str], warnings: list[str]) -> None:
         for filter_ in plan.filters:
             column = context.column(filter_.column.table, filter_.column.column)
-            if not column or not column.sample_values or filter_.operator not in {"=", "in", "not_in"}:
+            if not column or filter_.operator not in {"=", "in", "not_in"}:
                 continue
+            
+            # If there's an explicit concept binding mismatch, it's already caught by _validate_concept_bindings
+            
+            if not column.sample_values:
+                continue
+                
             samples = {str(value).casefold() for value in column.sample_values}
             unknown = [str(value) for value in filter_.values if str(value).casefold() not in samples]
+            
             if unknown:
-                warnings.append(f"Value not present in supplied samples for {self._display_column(filter_.column)}: {', '.join(unknown)}.")
+                # Assuming domain_authority could be attached to context column in the future
+                authority = getattr(column, "domain_authority", "sample")
+                if authority in {"enum", "check_constraint", "lookup_table", "complete_profile"}:
+                    errors.append(f"Fatal domain mismatch: Value not present in strictly constrained domain {authority} for {self._display_column(filter_.column)}: {', '.join(unknown)}.")
+                else:
+                    warnings.append(f"Value not present in supplied samples for {self._display_column(filter_.column)}: {', '.join(unknown)}.")
 
     @staticmethod
     def _display_table(table_id: str) -> str:

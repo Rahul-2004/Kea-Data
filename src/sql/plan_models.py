@@ -14,6 +14,8 @@ from pydantic import BaseModel, Field, model_validator
 class ColumnRef(BaseModel):
     table: str = Field(min_length=1, description="Fully qualified table id: database.schema.table")
     column: str = Field(min_length=1)
+    concept: str | None = None
+    source_phrase: str | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -57,6 +59,15 @@ class SelectedField(BaseModel):
     column: ColumnRef | None = None
     description: str = ""
 
+
+class ColumnComparison(BaseModel):
+    left: ColumnRef
+    operator: Literal["=", "!=", "<", "<=", ">", ">="]
+    right: ColumnRef
+
+class PopulationDefinition(BaseModel):
+    entity_concept: str
+    conditions: list[Any] = Field(default_factory=list)
 
 class FilterCondition(BaseModel):
     concept: str | None = None
@@ -120,6 +131,10 @@ class DerivedCalculation(BaseModel):
     dependencies: list[str] = Field(default_factory=list)
     description: str = Field(min_length=1)
     semantic_unit: str | None = None
+    metric_identity: str | None = None
+    eligible_population: PopulationDefinition | None = None
+    numerator_population: PopulationDefinition | None = None
+    denominator_population: PopulationDefinition | None = None
 
 
 class HavingCondition(BaseModel):
@@ -153,6 +168,7 @@ class LogicalPlan(BaseModel):
     join_path: list[JoinStep] = Field(default_factory=list)
     selected_fields: list[SelectedField] = Field(default_factory=list)
     filters: list[FilterCondition] = Field(default_factory=list)
+    column_comparisons: list[ColumnComparison] = Field(default_factory=list)
     date_conditions: list[DateCondition] = Field(default_factory=list)
     aggregations: list[Aggregation] = Field(default_factory=list)
     group_by: list[ColumnRef] = Field(default_factory=list)
@@ -198,6 +214,8 @@ class LogicalPlan(BaseModel):
     def referenced_columns(self) -> list[ColumnRef]:
         columns = [field.column for field in self.selected_fields if field.column]
         columns.extend(filter_.column for filter_ in self.filters)
+        for comp in self.column_comparisons:
+            columns.extend([comp.left, comp.right])
         columns.extend(condition.column for condition in self.date_conditions)
         columns.extend(aggregation.column for aggregation in self.aggregations if aggregation.column)
         columns.extend(self.group_by)
