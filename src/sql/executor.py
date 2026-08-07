@@ -8,7 +8,7 @@ import psycopg
 from psycopg.rows import dict_row
 from pydantic import BaseModel
 from sql.sql_generator import SQLCandidate
-from sql.sql_validator import SQLValidationResult
+from sql.sql_validator import SQLValidationResult, ContractValidationResult
 
 
 class ExecutionResult(BaseModel):
@@ -24,6 +24,7 @@ def execute_read_only(
     database_url: str,
     candidate: SQLCandidate,
     validation: SQLValidationResult,
+    contract_validation: ContractValidationResult,
     *,
     statement_timeout_ms: int,
     max_result_rows: int,
@@ -74,6 +75,14 @@ def execute_read_only(
             executed=False,
             blocked=True,
             blocked_reason=error_msg[0] if error_msg else "SQL used unauthorized joins"
+        )
+
+    if not contract_validation.valid:
+        error_msg = contract_validation.errors[0] if contract_validation.errors else "SQL failed semantic contract validation"
+        return ExecutionResult(
+            executed=False,
+            blocked=True,
+            blocked_reason=error_msg
         )
 
     if max_result_rows < 1:

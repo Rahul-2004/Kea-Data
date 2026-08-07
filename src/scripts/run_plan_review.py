@@ -9,11 +9,8 @@ from pathlib import Path
 
 from core.config import get_settings
 from services.embedder import MistralEmbeddingFunction
-from retrieval.retrieval import SchemaCatalog, SchemaRetriever
-from sql.context import SchemaContextBuilder
-from sql.planner import LogicalPlanner, MistralPlanProvider
+from core.pipeline import CanonicalPipeline
 from sql.sample_values import PostgresSampleValueProvider
-from database.vector_store import get_collection
 
 
 DATASETS = ("retail", "logistics", "university")
@@ -72,12 +69,11 @@ def main() -> None:
     if not settings.mistral_api_key:
         raise SystemExit("mistral_api_key is required")
 
-    embedder = MistralEmbeddingFunction(settings.mistral_api_key.get_secret_value(), settings.mistral_minimum_interval_seconds)
-    collection = get_collection(args.schema_output / "chroma_db", settings.mistral_api_key.get_secret_value(), embedding_function=embedder)
-    retriever = SchemaRetriever(collection, SchemaCatalog.load(args.schema_output), candidate_count=8, query_embedding_function=embedder)
     samples = PostgresSampleValueProvider(settings.database_url) if args.sample_values else None
-    context_builder = SchemaContextBuilder(args.schema_output, sample_values=samples)
-    planner = LogicalPlanner(MistralPlanProvider(settings.mistral_api_key.get_secret_value(), settings.mistral_model, settings.mistral_minimum_interval_seconds))
+    pipeline = CanonicalPipeline.build(settings, args.schema_output, sample_values=samples)
+    retriever = pipeline.retriever
+    context_builder = pipeline.context_builder
+    planner = pipeline.planner
 
     report = {
         "selection": {"questions": len(rows), "mode": "all_reference_questions" if args.all else "two_per_dataset_category", "sample_values": args.sample_values},

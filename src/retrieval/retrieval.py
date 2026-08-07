@@ -176,13 +176,6 @@ class SchemaCatalog:
         return [edge for edge in self.edges if edge.source in table_ids and edge.target in table_ids]
 
 
-DERIVED_METRICS = {
-    "gross margin percentage": ["brand", "sales_revenue", "product_cost"],
-    "gross margin": ["brand", "sales_revenue", "product_cost"],
-    "discount percentage": ["brand", "discount_amount", "base_price"],
-    "return rate": ["returned_items", "all_items"]
-}
-
 
 @dataclass
 class SchemaRetriever:
@@ -197,13 +190,20 @@ class SchemaRetriever:
     min_schema_coverage: float = 0.34
     min_vector_similarity: float = 0.20
     query_embedding_function: Callable[[list[str]], list[list[float]]] | None = None
+    mode: str = "semantic"
     extractor: Any | None = None
     registry: Any | None = None
 
     def retrieve(self, question: str) -> RetrievalResult:
-        if self.extractor is not None and self.registry is not None:
+        if self.mode == "semantic":
+            if self.extractor is None:
+                raise ValueError("Semantic retrieval requires ConceptExtractor")
+            if self.registry is None:
+                raise ValueError("Semantic retrieval requires SemanticRegistry")
             return self._retrieve_semantic(question)
-        return self._retrieve_legacy(question)
+        elif self.mode == "legacy":
+            return self._retrieve_legacy(question)
+        raise ValueError(f"Unknown retrieval mode: {self.mode}")
 
     def _retrieve_semantic(self, question: str) -> RetrievalResult:
         extraction = self.extractor.extract(question)
@@ -211,7 +211,7 @@ class SchemaRetriever:
         required_concepts = []
         for c in extraction.concepts:
             if c.required:
-                required_concepts.append(c.concept)
+                required_concepts.append(c.normalized_concept or c.source_phrase)
                 
         # Expand known metrics
         for c in list(required_concepts):
@@ -282,9 +282,10 @@ class SchemaRetriever:
     def _retrieve_legacy(self, question: str) -> RetrievalResult:
 
         expanded_question = question
-        for metric, concepts in DERIVED_METRICS.items():
-            if metric in question.lower():
-                expanded_question += " " + " ".join(concepts)
+        if self.registry:
+            for metric_name, metric in self.registry.metrics.items():
+                if metric_name.replace("_", " ") in question.lower():
+                    expanded_question += " " + " ".join(dep.concept for dep in metric.required_dependencies)
 
         query_terms = _content_tokens(expanded_question)
         dataset_scores, route_candidates = self._route(expanded_question, query_terms)

@@ -13,7 +13,11 @@ import time
 from pathlib import Path
 from typing import Any, Literal, Protocol
 
-from mistralai.client import Mistral
+try:
+    from mistralai.client import Mistral
+except ImportError:
+    Mistral = Any
+
 from pydantic import BaseModel, Field, field_validator
 
 from sql.context import SchemaContext

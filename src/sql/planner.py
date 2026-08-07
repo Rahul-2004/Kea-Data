@@ -7,7 +7,11 @@ import time
 from dataclasses import dataclass
 from typing import Any, Protocol
 
-from mistralai.client import Mistral
+try:
+    from mistralai.client import Mistral
+except ImportError:
+    Mistral = Any
+
 from pydantic import BaseModel, ValidationError
 
 from sql.context import SchemaContext
@@ -76,7 +80,11 @@ class PlannerArtifact(BaseModel):
 
 def resolve_generator_mode(artifact: PlannerArtifact) -> str:
     if artifact.parsed_plan is None: return "parse_failure_recovery"
-    if artifact.validation is None or not artifact.validation.valid: return "invalid_plan_recovery"
+    if artifact.validation is not None:
+        if artifact.validation.semantic_fatal_errors:
+            return "blocked_semantic_fatal"
+        if not artifact.validation.valid:
+            return "invalid_plan_recovery"
     return "valid_plan"
 
 
@@ -91,6 +99,10 @@ class LogicalPlanner:
             raw_response = self.provider.generate(question, context)
             parsed = json.loads(raw_response)
             plan = LogicalPlan.model_validate(parsed)
+            
+            from sql.fanout import FanoutAnalyzer
+            FanoutAnalyzer().analyze(plan, context)
+            
             validation = self.validator.validate(plan, context)
             if validation.valid:
                 return PlannerArtifact(
@@ -110,6 +122,10 @@ class LogicalPlanner:
             raw_repair_response = self.provider.generate(question, context, repair_errors)
             parsed_repair = json.loads(raw_repair_response)
             repaired = LogicalPlan.model_validate(parsed_repair)
+            
+            from sql.fanout import FanoutAnalyzer
+            FanoutAnalyzer().analyze(repaired, context)
+            
             return PlannerArtifact(
                 raw_response=raw_repair_response,
                 parsed_plan=repaired,

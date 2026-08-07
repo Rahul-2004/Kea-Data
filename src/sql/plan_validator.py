@@ -5,7 +5,9 @@ from __future__ import annotations
 from collections import deque
 
 from sql.context import ContextEdge, SchemaContext
+from sql.context import ContextEdge, SchemaContext
 from sql.plan_models import ColumnRef, LogicalPlan, PlanValidationResult
+from semantic.registry import SemanticRegistry
 
 
 NUMERIC_TYPES = {"smallint", "integer", "bigint", "numeric", "decimal", "real", "double precision"}
@@ -13,6 +15,9 @@ DATE_TYPES = {"date", "timestamp without time zone", "timestamp with time zone"}
 
 
 class LogicalPlanValidator:
+    def __init__(self, registry: SemanticRegistry | None = None):
+        self.registry = registry
+
     def validate(self, plan: LogicalPlan, context: SchemaContext) -> PlanValidationResult:
         errors: list[str] = []
         warnings: list[str] = []
@@ -28,7 +33,7 @@ class LogicalPlanValidator:
             if reference.table not in plan.required_tables:
                 errors.append(f"Referenced table omitted from required_tables: {self._display_table(reference.table)}.")
 
-        self._validate_joins(plan, context, errors)
+        self._validate_joins(plan, context, errors, warnings)
         self._validate_aggregations(plan, context, errors)
         self._validate_grouping(plan, errors)
         self._validate_dates(plan, context, errors)
@@ -37,13 +42,18 @@ class LogicalPlanValidator:
         self._validate_concept_bindings(plan, context, errors)
         self._validate_payment_policies(plan, context, errors)
         self._warn_on_unknown_sample_values(plan, context, errors, warnings)
-        return PlanValidationResult(valid=not errors, errors=self._unique(errors), warnings=self._unique(warnings))
+        return PlanValidationResult(
+            valid=not errors, 
+            errors=self._unique(errors), 
+            semantic_fatal_errors=self._unique(errors),
+            warnings=self._unique(warnings)
+        )
 
     def _validate_column(self, reference: ColumnRef, context: SchemaContext, errors: list[str]) -> None:
         if context.column(reference.table, reference.column) is None:
             errors.append(f"Invalid column: {self._display_column(reference)}.")
 
-    def _validate_joins(self, plan: LogicalPlan, context: SchemaContext, errors: list[str]) -> None:
+    def _validate_joins(self, plan: LogicalPlan, context: SchemaContext, errors: list[str], warnings: list[str]) -> None:
         declared_edges = context.foreign_key_graph
         valid_steps: list[ContextEdge] = []
         for step in plan.join_path:
@@ -57,13 +67,18 @@ class LogicalPlanValidator:
             
             if step.relationship:
                 if step.relationship == "one_to_many":
-                    # For now, unless we have explicit pre-aggregation or DISTINCT handling, flag as unsafe fanout
-                    # Check if there are aggregations that could be multiplied
-                    has_unsafe_agg = any(agg.function in {"sum", "count"} and not agg.distinct for agg in plan.aggregations)
+                    has_unsafe_agg = False
+                    for agg in plan.aggregations:
+                        if agg.function in {"sum", "count"} and not agg.distinct:
+                            decision = next((d for d in agg.fanout_decisions if d.edge_source_table == step.source_table and d.edge_target_table == step.target_table), None)
+                            if not decision or decision.action == "reject":
+                                has_unsafe_agg = True
+                                break
                     if has_unsafe_agg:
                         errors.append(f"Unsafe fanout error: {step.source_table} to {step.target_table} is one-to-many, which alters SUM/COUNT metrics.")
                     else:
                         warnings.append(f"Fanout warning: {step.source_table} to {step.target_table} is one-to-many.")
+
         valid_tables = [table for table in plan.required_tables if table in context.table_map()]
         if len(valid_tables) < 2:
             return
@@ -197,26 +212,39 @@ class LogicalPlanValidator:
                 errors.append(f"Invalid ordering field: {order.field} is not a selected, aggregate, or derived output.")
 
     def _validate_concept_bindings(self, plan: LogicalPlan, context: SchemaContext, errors: list[str]) -> None:
-        for filter_ in plan.filters:
-            if not filter_.concept:
-                continue
-            allowed_columns = context.semantic_concepts.get(filter_.concept)
-            if not allowed_columns:
-                continue
+        def _validate_semantic_column_binding(concept: str | None, column_ref: ColumnRef | None, location: str):
+            if not concept or not column_ref:
+                return
+            if self.registry:
+                binding = self.registry.get_binding(concept)
+                if binding:
+                    # Verify table and column match the binding
+                    table_name_parts = column_ref.table.split(".")
+                    table = table_name_parts[-1]
+                    dataset = table_name_parts[-2] if len(table_name_parts) >= 2 else context.dataset
+                    if binding.dataset != dataset or binding.table != table or binding.column != column_ref.column:
+                        errors.append(f"Invalid concept-to-column binding:\\n{concept} cannot use {dataset}.{table}.{column_ref.column}.")
+                        return
             
-            # The column in plan_models has a `qualified_name` property, but we must compare carefully
-            # SchemaContext concepts are like `retail.sales_orders.status`.
-            qualified_name = f"{context.dataset}.{filter_.column.qualified_name}"
-            # Or wait, what if filter_.column.qualified_name already includes schema?
-            # e.g., "retail.sales_orders.status" if dataset is "kea_data"?
-            # Let's check context concepts: "retail.sales_orders.status"
-            # And `normalize_table` keeps `schema.table`. So qualified_name is `schema.table.column`.
-            if filter_.column.qualified_name not in allowed_columns:
+            allowed_columns = context.semantic_concepts.get(concept)
+            if allowed_columns and column_ref.qualified_name not in allowed_columns:
                 errors.append(
-                    f"Concept-to-column mismatch:\n{filter_.concept} cannot use {filter_.column.qualified_name}.\n"
-                    f"Allowed columns:\n- " + "\n- ".join(allowed_columns)
+                    f"Concept-to-column mismatch:\\n{concept} cannot use {column_ref.qualified_name}.\\nAllowed columns:\\n- " + "\\n- ".join(allowed_columns)
                 )
-                
+
+        for filter_ in plan.filters:
+            _validate_semantic_column_binding(filter_.concept, filter_.column, "filters")
+        
+        for condition in plan.date_conditions:
+            _validate_semantic_column_binding(condition.column.concept if condition.column else None, condition.column, "date_conditions")
+            
+        for agg in plan.aggregations:
+            _validate_semantic_column_binding(agg.column.concept if agg.column else None, agg.column, "aggregations")
+            
+        for field in plan.selected_fields:
+            if field.kind == "column":
+                _validate_semantic_column_binding(field.column.concept if field.column else None, field.column, "selected_fields")
+
     def _validate_payment_policies(self, plan: LogicalPlan, context: SchemaContext, errors: list[str]) -> None:
         for policy in getattr(plan, "payment_policies", []):
             if policy.table not in context.table_map():

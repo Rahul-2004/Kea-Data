@@ -2,22 +2,30 @@ from __future__ import annotations
 from typing import Any, Literal
 from pydantic import BaseModel, Field
 
+class GrainRef(BaseModel):
+    entity_concept: str
+    table: str | None = None
+    identifier_columns: list[str] = []
+
 class ExtractedConcept(BaseModel):
-    concept: str
     source_phrase: str
+    normalized_concept: str | None = None
     concept_type: Literal[
         "entity",
         "dimension",
         "measure",
         "metric",
-        "filter",
+        "status_concept",
+        "status_literal",
         "temporal",
-        "status",
-        "relationship",
+        "relationship_state",
         "unit",
+        "population",
+        "filter",
         "unknown",
     ]
     required: bool = True
+    consumed_by_metric: str | None = None
     confidence: float | None = None
 
 class ConceptExtractionResult(BaseModel):
@@ -66,16 +74,21 @@ class MetricDependency(BaseModel):
 
 class MetricDefinition(BaseModel):
     name: str
-    aliases: list[str]
-    unit: str | None
-
-    required_dependencies: list[MetricDependency]
-
-    eligible_population_rules: list[dict]
-    numerator_definition: dict | None
-    denominator_definition: dict | None
-
-    required_grain: str | None
+    aliases: list[str] = []
+    base_entity: str
+    required_concepts: list[str] = []
+    
+    numerator: dict | None = None
+    denominator: dict | None = None
+    eligible_population: dict | None = None
+    
+    result_unit: str | None = None
+    
+    required_grain: str | None = None
+    input_grain: GrainRef | None = None
+    grouping_grain: GrainRef | None = None
+    numerator_grain: GrainRef | None = None
+    denominator_grain: GrainRef | None = None
     allowed_datasets: list[str] | None = None
 
 class SemanticResolutionResult(BaseModel):
@@ -118,6 +131,28 @@ class UnresolvedResult(BaseModel):
     reason: str
     unresolved_concepts: list[str]
     available_evidence: list[str]
+
+class RetrievedTableRole(BaseModel):
+    table: str
+    role: Literal[
+        "required_dependency",
+        "bridge",
+        "optional_context",
+        "retrieval_candidate",
+    ]
+    supporting_concepts: list[str]
+
+class VerifiedJoinEdge(BaseModel):
+    source_table: str
+    source_columns: list[str]
+    target_table: str
+    target_columns: list[str]
+    relationship_type: str
+
+class VerifiedJoinPath(BaseModel):
+    from_table: str
+    to_table: str
+    edges: list[VerifiedJoinEdge]
 
 class SemanticUnit(BaseModel):
     name: str

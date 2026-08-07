@@ -38,7 +38,7 @@ class SchemaRetrieverTests(unittest.TestCase):
 
     def make_retriever(self):
         collection = FakeCollection()
-        return SchemaRetriever(collection, self.catalog, candidate_count=5), collection
+        return SchemaRetriever(collection, self.catalog, mode='legacy', candidate_count=5), collection
 
     def test_routes_then_returns_a_connected_retail_subgraph_with_sales_order_bridge(self):
         retriever, collection = self.make_retriever()

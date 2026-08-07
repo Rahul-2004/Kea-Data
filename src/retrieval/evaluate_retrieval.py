@@ -16,6 +16,7 @@ from typing import Any
 
 from core.config import get_settings
 from services.embedder import MistralEmbeddingFunction
+from core.pipeline import CanonicalPipeline
 from retrieval.retrieval import SchemaCatalog, SchemaRetriever
 from database.vector_store import get_collection
 
@@ -151,9 +152,8 @@ def main() -> None:
     payload = json.loads(args.benchmark.read_text(encoding="utf-8"))
     records = payload.get("questions", payload) if isinstance(payload, dict) else payload
     catalog = SchemaCatalog.load(args.output)
-    embedder = MistralEmbeddingFunction(settings.mistral_api_key.get_secret_value(), settings.mistral_minimum_interval_seconds)
-    collection = get_collection(args.output / "chroma_db", settings.mistral_api_key.get_secret_value(), embedding_function=embedder)
-    metrics = evaluate(records, SchemaRetriever(collection, catalog, candidate_count=args.candidate_count, query_embedding_function=embedder))
+    pipeline = CanonicalPipeline.build(settings, args.output)
+    metrics = evaluate(records, pipeline.retriever)
     print(json.dumps(metrics, indent=2))
 
 

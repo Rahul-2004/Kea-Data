@@ -10,19 +10,7 @@ from pydantic import BaseModel, Field, model_validator
 
 from retrieval.retrieval import ForeignKeyEdge, RetrievalResult
 
-SEMANTIC_CONCEPTS = {
-    "order_status": ["retail.sales_orders.status"],
-    "payment_status": ["retail.payments.status"],
-    "return_status": ["retail.returns.status"],
-    "retail_shipment_status": ["retail.shipments.status"],
-    "customer_status": ["retail.customers.status"],
-    "logistics_invoice_status": ["logistics.invoices.status"],
-    "logistics_shipment_status": ["logistics.shipments.status"],
-    "submission_status": ["university.assignment_submissions.status"],
-    "enrollment_status": ["university.enrollments.status"],
-    "scholarship_status": ["university.scholarships.status"],
-    "section_status": ["university.sections.status"]
-}
+
 
 
 class SampleValueProvider(Protocol):
@@ -120,12 +108,15 @@ class SchemaContext(BaseModel):
         return self.model_dump(mode="json")
 
 
+from semantic.registry import SemanticRegistry
+
 class SchemaContextBuilder:
     """Uses the persisted schema cache, never inferred or invented metadata."""
 
-    def __init__(self, output_dir: Path, sample_values: SampleValueProvider | None = None):
+    def __init__(self, output_dir: Path, sample_values: SampleValueProvider | None = None, registry: SemanticRegistry | None = None):
         self.output_dir = output_dir
         self.sample_values = sample_values
+        self.registry = registry
         self._raw_tables = self._load_raw_tables()
 
     def _load_raw_tables(self) -> dict[str, dict]:
@@ -165,11 +156,20 @@ class SchemaContextBuilder:
                     foreign_keys=metadata.get("foreign_keys", []),
                 )
             )
+            
+        semantic_concepts = {}
+        if self.registry:
+            for concept, binding in self.registry.bindings.items():
+                if binding.dataset == retrieval.dataset:
+                    if concept not in semantic_concepts:
+                        semantic_concepts[concept] = []
+                    semantic_concepts[concept].append(f"{binding.dataset}.{binding.table}.{binding.column}")
+        
         return SchemaContext(
             question=question,
             dataset=retrieval.dataset,
             candidate_table_ids=[candidate.table_id for candidate in retrieval.semantic_candidates],
             tables=tables,
             foreign_key_graph=[ContextEdge.from_fk(edge) for edge in retrieval.edges],
-            semantic_concepts=SEMANTIC_CONCEPTS,
+            semantic_concepts=semantic_concepts,
         )

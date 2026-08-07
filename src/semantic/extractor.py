@@ -7,6 +7,11 @@ class LLMConceptExtractor:
 Analyze the user's question and identify all underlying business concepts.
 Return a JSON object matching the requested schema.
 Be sure to distinguish between entities, metrics, dimensions, measures, filters, temporal elements, and statuses.
+Crucially, you must separate 'source_phrase' (the exact words in the text) from 'normalized_concept' (the canonical semantic identity).
+For example:
+- "failed" payment -> source_phrase: "failed", normalized_concept: "payment_status", concept_type: "status_literal"
+- "assigned" shipment -> source_phrase: "assigned", normalized_concept: "shipment_assignment"
+- "occupied" capacity -> source_phrase: "occupied", normalized_concept: "occupied_capacity"
 Do not invent concepts that aren't implied by the question. Preserve the original source phrase exactly as it appears.
     """
 

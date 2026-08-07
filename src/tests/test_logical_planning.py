@@ -90,7 +90,7 @@ class LogicalPlanValidatorTests(unittest.TestCase):
                 {"source_table": ITEMS, "source_columns": ["product_id"], "target_table": PRODUCTS, "target_columns": ["product_id"]},
             ],
             "selected_fields": [{"name": "brand", "kind": "column", "column": ref(PRODUCTS, "brand")}],
-            "filters": [{"column": ref(SALES, "status"), "operator": "=", "values": ["delivered"]}],
+            "filters": [{"column": ref(SALES, "status"), "operator": "=", "values": ["delivered"], "concept": "order_status"}],
             "aggregations": [{"output_name": "units_sold", "function": "sum", "column": ref(ITEMS, "quantity")}],
             "group_by": [ref(PRODUCTS, "brand")],
             "order_by": [{"field": "units_sold", "direction": "desc"}],

@@ -155,6 +155,13 @@ For manager, supervisor, parent category, prerequisite, origin/destination, or s
 * Do not treat “has a manager” as equivalent to “is a manager.”
 * A manager is an entity referenced by another entity’s manager foreign key.
 
+## Fanout rules
+
+When the logical plan defines `fanout_decisions`:
+* If action is `reduce` and strategy is `pre_aggregate`: Compute the aggregation in a CTE before the one-to-many join.
+* If action is `preserve`: It is safe to join directly without pre-aggregation.
+* If action is `reject`: You must find an alternative plan or pre-aggregate.
+
 ## Final verification
 
 Before returning the SQL, verify internally that:

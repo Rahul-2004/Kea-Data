@@ -3,12 +3,44 @@
 from __future__ import annotations
 
 from typing import Any, Literal
+from enum import Enum
 
 def normalize_table(table: str) -> str:
     return ".".join(table.split(".")[-2:])
 
 
 from pydantic import BaseModel, Field, model_validator
+from semantic.models import GrainRef
+
+class JoinCardinality(str, Enum):
+    ONE_TO_ONE = "1:1"
+    ONE_TO_MANY = "1:N"
+    MANY_TO_ONE = "N:1"
+    MANY_TO_MANY = "N:M"
+    UNKNOWN = "unknown"
+
+class FanoutAction(str, Enum):
+    PRESERVE = "preserve"
+    REDUCE = "reduce"
+    REJECT = "reject"
+
+class ReductionStrategy(str, Enum):
+    EXISTS = "exists"
+    SEMI_JOIN = "semi_join"
+    PRE_AGGREGATE = "pre_aggregate"
+    DEDUPLICATE_BY_KEY = "deduplicate_by_key"
+    LATEST_BY_TIMESTAMP = "latest_by_timestamp"
+
+class FanoutDecision(BaseModel):
+    metric_id: str | None
+    source_grain: GrainRef
+    edge_source_table: str
+    edge_target_table: str
+    cardinality: JoinCardinality
+    action: FanoutAction
+    target_grain: GrainRef | None = None
+    reduction_strategy: str | None = None
+    reason: str
 
 
 class ColumnRef(BaseModel):
@@ -114,6 +146,9 @@ class Aggregation(BaseModel):
     column: ColumnRef | None = None
     distinct: bool = False
     grain: str | None = None
+    input_grain: GrainRef | None = None
+    grouping_grain: GrainRef | None = None
+    fanout_decisions: list[FanoutDecision] = Field(default_factory=list)
 
 
 class CalculationNode(BaseModel):
@@ -232,4 +267,6 @@ class LogicalPlan(BaseModel):
 class PlanValidationResult(BaseModel):
     valid: bool
     errors: list[str] = Field(default_factory=list)
+    semantic_fatal_errors: list[str] = Field(default_factory=list)
+    recoverable_errors: list[str] = Field(default_factory=list)
     warnings: list[str] = Field(default_factory=list)

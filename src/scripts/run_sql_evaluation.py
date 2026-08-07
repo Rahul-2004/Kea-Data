@@ -16,8 +16,7 @@ from sql.sql_generator import (
     SQLPromptTemplate
 )
 from services.embedder import MistralEmbeddingFunction
-from retrieval.retrieval import SchemaCatalog, SchemaRetriever
-from database.vector_store import get_collection
+from core.pipeline import CanonicalPipeline
 from sql.sql_validator import SQLValidator
 from sql.executor import execute_read_only
 
@@ -43,11 +42,10 @@ def main():
     generator = SQLGenerator(provider=provider, prompt=SQLPromptTemplate())
     
     # Setup Retriever
-    embedder = MistralEmbeddingFunction(settings.mistral_api_key.get_secret_value())
-    collection = get_collection(args.schema_output / "chroma_db", settings.mistral_api_key.get_secret_value())
-    retriever = SchemaRetriever(collection, SchemaCatalog.load(args.schema_output), candidate_count=8, query_embedding_function=embedder)
-    
-    context_builder = SchemaContextBuilder(args.schema_output, sample_values=None)
+    pipeline = CanonicalPipeline.build(settings, args.schema_output)
+    retriever = pipeline.retriever
+    context_builder = pipeline.context_builder
+    generator = pipeline.generator
 
     data = json.loads(args.plans.read_text(encoding="utf-8"))
     reviews = data.get("reviews", [])
@@ -116,37 +114,46 @@ def main():
         }
         
         try:
-            gen_result = generator.generate(
-                question=review["question"],
-                context=context,
-                plan=plan,
-                validation=validation,
-                generator_mode=result["generator_mode"],
-                raw_planner_response=raw_response,
-                planner_error=planner_error
-            )
-            result["generator_mode"] = gen_result.generator_mode
-            result["sql_generated"] = True
-            
-            if gen_result.status == "unresolved":
+            if result["generator_mode"] == "blocked_semantic_fatal":
+                result["execution_blocked_reason"] = "Execution blocked due to semantic-fatal plan errors."
                 result["sql_unresolved"] = True
-                result["execution_blocked_reason"] = f"Unresolved schema concept: {gen_result.unresolved_reason}"
+                # Skip generation
             else:
-                result["sql"] = gen_result.sql
-                
-                sql_validation = validator.validate(gen_result.sql or "")
-                result["sql_parsed"] = sql_validation.parsed
-                result["sql_schema_valid"] = sql_validation.schema_valid
-                result["sql_relationship_valid"] = sql_validation.relationship_valid
-                result["sql_validation_errors"] = sql_validation.errors
-                
-                execution = execute_read_only(
-                    settings.database_url,
-                    candidate=gen_result,
-                    validation=sql_validation,
-                    statement_timeout_ms=settings.statement_timeout_ms,
-                    max_result_rows=settings.max_result_rows,
+                gen_result = generator.generate(
+                    question=review["question"],
+                    context=context,
+                    plan=plan,
+                    validation=validation,
+                    generator_mode=result["generator_mode"],
+                    raw_planner_response=raw_response,
+                    planner_error=planner_error
                 )
+                result["generator_mode"] = gen_result.generator_mode
+                result["sql_generated"] = True
+                
+                if gen_result.status == "unresolved":
+                    result["sql_unresolved"] = True
+                    result["execution_blocked_reason"] = f"Unresolved schema concept: {gen_result.unresolved_reason}"
+                else:
+                    result["sql"] = gen_result.sql
+                    
+                    sql_validation = validator.validate(gen_result.sql or "")
+                    contract_validation = validator.validate_contract(gen_result.sql or "", plan)
+
+                    result["sql_parsed"] = sql_validation.parsed
+                    result["sql_schema_valid"] = sql_validation.schema_valid
+                    result["sql_relationship_valid"] = sql_validation.relationship_valid
+                    result["sql_contract_valid"] = contract_validation.valid
+                    result["sql_validation_errors"] = sql_validation.errors
+                    
+                    execution = execute_read_only(
+                        settings.database_url,
+                        candidate=gen_result,
+                        validation=sql_validation,
+                        contract_validation=contract_validation,
+                        statement_timeout_ms=settings.statement_timeout_ms,
+                        max_result_rows=settings.max_result_rows,
+                    )
                 
                 if execution.blocked:
                     result["execution_blocked_reason"] = execution.blocked_reason
