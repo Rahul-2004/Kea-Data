@@ -7,19 +7,19 @@ from pathlib import Path
 import sys
 
 from pydantic import ValidationError
-from app.config import get_settings
-from schema_indexer.sql.context import SchemaContextBuilder
-from schema_indexer.sql.plan_models import LogicalPlan, PlanValidationResult
-from schema_indexer.sql.sql_generator import (
+from core.config import get_settings
+from sql.context import SchemaContextBuilder
+from sql.plan_models import LogicalPlan, PlanValidationResult
+from sql.sql_generator import (
     SQLGenerator, 
     MistralSQLGeneratorProvider, 
     SQLPromptTemplate
 )
-from schema_indexer.embedder import MistralEmbeddingFunction
-from schema_indexer.retrieval import SchemaCatalog, SchemaRetriever
-from schema_indexer.vector_store import get_collection
-
-
+from services.embedder import MistralEmbeddingFunction
+from retrieval.retrieval import SchemaCatalog, SchemaRetriever
+from database.vector_store import get_collection
+from sql.sql_validator import SQLValidator
+from sql.executor import execute_read_only
 
 
 def main():
@@ -42,7 +42,7 @@ def main():
     )
     generator = SQLGenerator(provider=provider, prompt=SQLPromptTemplate())
     
-    # Setup Retriever to recreate retrieval results properly
+    # Setup Retriever
     embedder = MistralEmbeddingFunction(settings.mistral_api_key.get_secret_value())
     collection = get_collection(args.schema_output / "chroma_db", settings.mistral_api_key.get_secret_value())
     retriever = SchemaRetriever(collection, SchemaCatalog.load(args.schema_output), candidate_count=8, query_embedding_function=embedder)
@@ -68,11 +68,10 @@ def main():
         if not retrieval_data.get("answerable", False):
             continue
 
-        # Recreate retrieval properly using the Retriever
         retrieval = retriever.retrieve(review["question"])
-        
-        # Build schema context
         context = context_builder.build(review["question"], retrieval)
+        
+        validator = SQLValidator(context)
 
         plan_dict = review.get("plan")
         validation_dict = review.get("validation")
@@ -101,9 +100,18 @@ def main():
             "dataset": review["dataset"],
             "category": category,
             "question": review["question"],
-            "generator_mode": SQLGenerator.mode_for(plan, validation),
-            "parsed": False,
-            "valid": False,
+            "generator_mode": review.get("sql_generator_mode") or SQLGenerator.mode_for(plan, validation) if hasattr(SQLGenerator, 'mode_for') else "parse_failure_recovery",
+            "schema_whitelist_tables": list(validator.allowed_tables),
+            "schema_whitelist_columns": [f"{t}.{c}" for t, cols in validator.table_columns.items() for c in cols],
+            "sql_generated": False,
+            "sql_unresolved": False,
+            "sql_parsed": False,
+            "sql_schema_valid": False,
+            "sql_relationship_valid": False,
+            "sql_validation_errors": [],
+            "execution_attempted": False,
+            "execution_blocked_reason": None,
+            "sql": None,
             "error": None
         }
         
@@ -113,23 +121,49 @@ def main():
                 context=context,
                 plan=plan,
                 validation=validation,
+                generator_mode=result["generator_mode"],
                 raw_planner_response=raw_response,
                 planner_error=planner_error
             )
-            result["parsed"] = True
-            result["valid"] = True
-            result["sql"] = gen_result.sql
-            result["cited_tables"] = gen_result.cited_tables
-            result["cited_columns"] = gen_result.cited_columns
-            result["generator_mode_used"] = gen_result.generator_mode
+            result["generator_mode"] = gen_result.generator_mode
+            result["sql_generated"] = True
             
+            if gen_result.status == "unresolved":
+                result["sql_unresolved"] = True
+                result["execution_blocked_reason"] = f"Unresolved schema concept: {gen_result.unresolved_reason}"
+            else:
+                result["sql"] = gen_result.sql
+                
+                sql_validation = validator.validate(gen_result.sql or "")
+                result["sql_parsed"] = sql_validation.parsed
+                result["sql_schema_valid"] = sql_validation.schema_valid
+                result["sql_relationship_valid"] = sql_validation.relationship_valid
+                result["sql_validation_errors"] = sql_validation.errors
+                
+                execution = execute_read_only(
+                    settings.database_url,
+                    candidate=gen_result,
+                    validation=sql_validation,
+                    statement_timeout_ms=settings.statement_timeout_ms,
+                    max_result_rows=settings.max_result_rows,
+                )
+                
+                if execution.blocked:
+                    result["execution_blocked_reason"] = execution.blocked_reason
+                else:
+                    result["execution_attempted"] = True
+                    result["execution_error"] = execution.database_error
+                    result["rows"] = execution.rows
+                    result["columns"] = execution.columns
+
+            if result["sql_schema_valid"]:
+                valid_responses += 1
+                category_stats[category]["valid"] += 1
+
             parsed_responses += 1
-            valid_responses += 1
-            category_stats[category]["valid"] += 1
             mode_counts[gen_result.generator_mode] += 1
             
         except ValidationError as ve:
-            result["parsed"] = True
             result["error"] = f"Validation Error: {ve}"
             parsed_responses += 1
         except Exception as exc:
@@ -138,7 +172,7 @@ def main():
         report["results"].append(result)
         
         args.output_json.parent.mkdir(parents=True, exist_ok=True)
-        args.output_json.write_text(json.dumps(report, indent=2), encoding="utf-8")
+        args.output_json.write_text(json.dumps(report, indent=2, default=str), encoding="utf-8")
 
     total = len([r for r in reviews if r.get("retrieval", {}).get("answerable")])
     
@@ -170,7 +204,7 @@ def main():
             f"### {res['id']} - {res['category']}",
             f"**Question**: {res['question']}",
             f"**Mode**: {res['generator_mode']}",
-            f"**Valid**: {res['valid']}"
+            f"**Schema Valid**: {res['sql_schema_valid']}"
         ])
         if res.get("sql"):
             md_lines.extend([
@@ -178,6 +212,10 @@ def main():
                 "```sql",
                 res["sql"],
                 "```"
+            ])
+        if res.get("execution_blocked_reason"):
+            md_lines.extend([
+                f"**Blocked Reason**: {res['execution_blocked_reason']}"
             ])
         if res.get("error"):
             md_lines.extend([
@@ -188,9 +226,9 @@ def main():
     args.output_md.write_text("\n".join(md_lines), encoding="utf-8")
     
     print("\nMetric Result")
-    print("━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━ ━━━━━━━━━━━━━━━━━━━━")
+    print("========================================================================")
     print(f"Structurally valid SQL, answerable questions {valid_responses} / {total} ({(valid_responses/total)*100 if total else 0:.2f}%)")
-    print("──────────────────────────────────────────────────── ────────────────────")
+    print("------------------------------------------------------------------------")
     print(f"SQL responses parsed, answerable questions {parsed_responses} / {total}")
     for cat, stats in category_stats.items():
         cat_total = stats["total"]

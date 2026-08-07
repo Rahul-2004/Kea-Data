@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import unittest
 
-from schema_indexer.sql.context import ContextColumn, ContextTable, SchemaContext
-from schema_indexer.sql.plan_models import LogicalPlan, PlanValidationResult
-from schema_indexer.sql.sql_generator import SQLGenerator
+from sql.context import ContextColumn, ContextTable, SchemaContext
+from sql.plan_models import LogicalPlan, PlanValidationResult
+from sql.sql_generator import SQLGenerator
 
 
 class FakeProvider:
@@ -38,6 +38,7 @@ class SQLGeneratorContractTests(unittest.TestCase):
             context=context,
             plan=LogicalPlan(dataset="retail", required_tables=["kea_data.retail.sales_orders"]),
             validation=PlanValidationResult(valid=True),
+            generator_mode="valid_plan",
         )
 
         self.assertEqual(result.generator_mode, "valid_plan")

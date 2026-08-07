@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from schema_indexer.retrieval import SchemaCatalog, SchemaRetriever
+from retrieval.retrieval import SchemaCatalog, SchemaRetriever
 
 
 ROOT = Path(__file__).resolve().parents[1]

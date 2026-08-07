@@ -1,18 +1,14 @@
 import unittest
-
-from schema_indexer.sql.context import ContextColumn, ContextEdge, ContextTable, SchemaContext
-from schema_indexer.sql.plan_models import LogicalPlan
-from schema_indexer.sql.plan_validator import LogicalPlanValidator
-
+from sql.context import ContextColumn, ContextEdge, ContextTable, SchemaContext
+from sql.plan_models import LogicalPlan
+from sql.plan_validator import LogicalPlanValidator
 
 SALES = "kea_data.retail.sales_orders"
 ITEMS = "kea_data.retail.order_items"
 PRODUCTS = "kea_data.retail.products"
 
-
 def ref(table: str, column: str) -> dict:
     return {"table": table, "column": column}
-
 
 def context() -> SchemaContext:
     return SchemaContext(
@@ -30,6 +26,55 @@ def context() -> SchemaContext:
         ],
     )
 
+class LogicalPlanModelTests(unittest.TestCase):
+    def test_valid_aggregate(self):
+        plan = LogicalPlan.model_validate({
+            "dataset": "retail",
+            "required_tables": [SALES],
+            "aggregations": [{"output_name": "total_sales", "function": "count", "column": ref(SALES, "order_id")}]
+        })
+        self.assertEqual(len(plan.aggregations), 1)
+
+    def test_valid_derived(self):
+        plan = LogicalPlan.model_validate({
+            "dataset": "retail",
+            "required_tables": [SALES],
+            "aggregations": [{"output_name": "total_sales", "function": "count", "column": ref(SALES, "order_id")}],
+            "derived_calculations": [{
+                "output_name": "sales_ratio",
+                "kind": "expression",
+                "expression": {"operator": "ratio", "left": "total_sales", "right": "total_sales"},
+                "dependencies": ["total_sales"],
+                "description": "ratio of sales to sales"
+            }]
+        })
+        self.assertEqual(len(plan.derived_calculations), 1)
+
+    def test_missing_definitions(self):
+        from pydantic import ValidationError
+        with self.assertRaises(ValidationError):
+            LogicalPlan.model_validate({
+                "dataset": "retail",
+            })
+
+    def test_collisions(self):
+        from pydantic import ValidationError
+        with self.assertRaises(ValidationError):
+            LogicalPlan.model_validate({
+                "dataset": "retail",
+                "required_tables": [SALES],
+                "selected_fields": [{"name": "total_sales", "kind": "column", "column": ref(SALES, "order_id")}],
+                "aggregations": [{"output_name": "total_sales", "function": "count", "column": ref(SALES, "order_id")}]
+            })
+
+    def test_wrong_types(self):
+        from pydantic import ValidationError
+        with self.assertRaises(ValidationError):
+            LogicalPlan.model_validate({
+                "dataset": "retail",
+                "required_tables": [SALES],
+                "limit": "not_an_int"
+            })
 
 class LogicalPlanValidatorTests(unittest.TestCase):
     def setUp(self):
@@ -73,14 +118,13 @@ class LogicalPlanValidatorTests(unittest.TestCase):
             "required_tables": [SALES],
             "selected_fields": [{"name": "missing", "kind": "column", "column": ref(SALES, "delivered_date")}],
             "aggregations": [{"output_name": "bad_sum", "function": "sum", "column": ref(SALES, "status")}],
-            "derived_calculations": [{"output_name": "rate", "kind": "ratio", "numerator": "bad_sum", "description": "invalid incomplete ratio"}],
+            "derived_calculations": [{"output_name": "rate", "kind": "expression", "description": "invalid incomplete ratio", "dependencies": ["bad_sum", "missing_dep"]}],
         })
         result = self.validator.validate(plan, self.context)
         self.assertFalse(result.valid)
         self.assertIn("Invalid column: retail.sales_orders.delivered_date.", result.errors)
         self.assertIn("Invalid aggregation: SUM requires numeric column, got retail.sales_orders.status (text).", result.errors)
-        self.assertIn("Undefined ratio: rate requires numerator and denominator.", result.errors)
-
+        self.assertIn("Undefined dependency: rate references unknown missing_dep.", result.errors)
 
 if __name__ == "__main__":
     unittest.main()

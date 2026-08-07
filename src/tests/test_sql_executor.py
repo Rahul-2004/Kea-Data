@@ -3,7 +3,7 @@ from __future__ import annotations
 import unittest
 from unittest.mock import patch
 
-from schema_indexer.sql.executor import execute_read_only
+from sql.executor import execute_read_only
 
 
 class _Cursor:
@@ -43,7 +43,7 @@ class _Connection:
 class SQLExecutorTests(unittest.TestCase):
     def test_uses_a_read_only_session_and_truncates_display_rows(self) -> None:
         connection = _Connection()
-        with patch("schema_indexer.sql.executor.psycopg.connect", return_value=connection) as connect:
+        with patch("sql.executor.psycopg.connect", return_value=connection) as connect:
             result = execute_read_only(
                 "postgresql://reader@localhost:5432/kea_data",
                 "SELECT 1 AS result",

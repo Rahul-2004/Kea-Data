@@ -7,13 +7,13 @@ from collections import defaultdict
 import json
 from pathlib import Path
 
-from app.config import get_settings
-from schema_indexer.embedder import MistralEmbeddingFunction
-from schema_indexer.retrieval import SchemaCatalog, SchemaRetriever
-from schema_indexer.sql.context import SchemaContextBuilder
-from schema_indexer.sql.planner import LogicalPlanner, MistralPlanProvider
-from schema_indexer.sql.sample_values import PostgresSampleValueProvider
-from schema_indexer.vector_store import get_collection
+from core.config import get_settings
+from services.embedder import MistralEmbeddingFunction
+from retrieval.retrieval import SchemaCatalog, SchemaRetriever
+from sql.context import SchemaContextBuilder
+from sql.planner import LogicalPlanner, MistralPlanProvider
+from sql.sample_values import PostgresSampleValueProvider
+from database.vector_store import get_collection
 
 
 DATASETS = ("retail", "logistics", "university")
@@ -98,9 +98,16 @@ def main() -> None:
                 review["planner_error"] = retrieval.answerability.reason
             else:
                 attempt = planner.plan(row["question"], context_builder.build(row["question"], retrieval))
-                review["plan"] = attempt.plan.model_dump(mode="json")
-                review["validation"] = attempt.validation.model_dump(mode="json")
-                review["repair_count"] = attempt.repair_count
+                from sql.planner import resolve_generator_mode
+                review["plan_initial_response_received"] = attempt.original_raw_response if attempt.repair_attempted else attempt.raw_response
+                review["plan_repair_attempted"] = attempt.repair_attempted
+                review["sql_generator_mode"] = resolve_generator_mode(attempt)
+                if attempt.parse_error:
+                    review["planner_error"] = attempt.parse_error
+                else:
+                    review["plan"] = attempt.parsed_plan.model_dump(mode="json")
+                    review["validation"] = attempt.validation.model_dump(mode="json")
+                review["repair_count"] = 1 if attempt.repair_attempted else 0
         except Exception as exc:
             review["planner_error"] = f"{type(exc).__name__}: {exc}"
         report["reviews"].append(review)

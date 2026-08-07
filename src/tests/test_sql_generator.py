@@ -2,9 +2,9 @@ from __future__ import annotations
 
 import unittest
 
-from schema_indexer.sql.context import ContextColumn, ContextTable, SchemaContext
-from schema_indexer.sql.plan_models import LogicalPlan, PlanValidationResult
-from schema_indexer.sql.sql_generator import SQLGenerator, SQLPromptTemplate
+from sql.context import ContextColumn, ContextTable, SchemaContext
+from sql.plan_models import LogicalPlan, PlanValidationResult
+from sql.sql_generator import SQLGenerator, SQLPromptTemplate
 
 
 class SQLPromptTemplateTests(unittest.TestCase):
@@ -46,9 +46,10 @@ class SQLGeneratorModeTests(unittest.TestCase):
         self.plan = LogicalPlan(dataset="retail", required_tables=["kea_data.retail.sales_orders"])
 
     def test_mode_for_each_planning_outcome(self) -> None:
-        self.assertEqual(SQLGenerator.mode_for(self.plan, PlanValidationResult(valid=True)), "valid_plan")
-        self.assertEqual(SQLGenerator.mode_for(self.plan, PlanValidationResult(valid=False, errors=["bad join"])), "invalid_plan_recovery")
-        self.assertEqual(SQLGenerator.mode_for(None, None), "parse_failure_recovery")
+        from sql.planner import resolve_generator_mode, PlannerArtifact
+        self.assertEqual(resolve_generator_mode(PlannerArtifact(raw_response="", parsed_plan=self.plan, validation=PlanValidationResult(valid=True))), "valid_plan")
+        self.assertEqual(resolve_generator_mode(PlannerArtifact(raw_response="", parsed_plan=self.plan, validation=PlanValidationResult(valid=False, errors=["bad join"]))), "invalid_plan_recovery")
+        self.assertEqual(resolve_generator_mode(PlannerArtifact(raw_response="", parsed_plan=None, validation=None)), "parse_failure_recovery")
 
 
 if __name__ == "__main__":

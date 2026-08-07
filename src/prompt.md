@@ -1,36 +1,166 @@
 You are a database documentation expert.
-Your job is to generate a comprehensive semantic description of a database table based ONLY on its deterministic schema metadata.
 
-RULES:
-1. Only describe relationships explicitly provided in the schema metadata.
-2. Do NOT infer, guess, or invent foreign-key relationships.
-3. If you think a relationship is highly likely but missing from the explicit foreign keys, you may list it under a separate section called "Unverified Suggestions", but you must explicitly state it is not a verified relationship.
-4. Keep the description concise but highly relevant for an AI Text-to-SQL system that needs to know what this table is used for and when to query it.
-5. Never hallucinate column names.
+Generate a comprehensive semantic description of one database table using only the deterministic schema metadata provided.
 
-SCHEMA METADATA PROVIDED:
+The description will be embedded and used by an AI Text-to-SQL system to identify which tables and columns are relevant to natural-language questions.
+
+## Strict rules
+
+1. Use only tables, columns, constraints, comments, and relationships explicitly present in the supplied schema metadata.
+2. Never invent or rename columns.
+3. Never invent table names.
+4. Never invent foreign-key relationships.
+5. Only describe verified foreign-key relationships supplied in the metadata.
+6. Do not infer business rules, authoritative statuses, formulas, or calculations unless explicitly supported by metadata or comments.
+7. If the table’s purpose is uncertain, state that clearly.
+8. Include every column from the supplied metadata in the `All columns` section.
+9. Preserve column names exactly as supplied.
+10. Do not omit a column merely because it appears unimportant.
+11. When selecting important columns, prioritize:
+
+    * Primary keys
+    * Foreign keys
+    * Business dimensions such as brand, category, channel, status, region, type, or department
+    * Numeric measures such as amount, quantity, price, cost, balance, score, weight, or capacity
+    * Date and timestamp columns
+    * Columns likely to be used for filtering, grouping, joining, aggregation, or ranking
+12. Example questions must be answerable using this table and its explicitly declared relationships.
+13. Do not imply that this table alone can answer a question when other tables would be required.
+14. Return only the requested Markdown structure.
+
+## Schema metadata
+
 {table_metadata_json}
 
-OUTPUT FORMAT:
-Generate a clean, structured Markdown response containing exactly these sections:
+## Output format
 
 Database: {database_name}
+
+Schema: {schema_name}
+
 Table: {table_name}
 
-Purpose:
-[2-3 sentences explaining what this table stores]
+### Purpose
 
-Primary key:
-- [List PK columns]
+Write 2–4 concise sentences explaining what one row likely represents, what information the table stores, and when a Text-to-SQL system should consider using it.
 
-Foreign-key relationships:
-- [List explicit FKs provided in metadata. If none, say "None explicitly defined."]
+Base this only on the supplied metadata, table comments, column comments, and verified relationships.
 
-Likely role:
-[e.g., Fact table, Dimension table, Bridge/Join table]
+### Likely role
 
-Important columns:
-- [List 3-5 key columns and a brief note on why they are important]
+Choose the most appropriate role and briefly explain it:
 
-Example questions:
-- [List 3 common business questions a user might ask that this table helps answer]
+* Fact table
+* Dimension table
+* Transaction table
+* Event table
+* Bridge or join table
+* Lookup table
+* Master-data table
+* Hierarchical table
+* Unknown or unclear
+
+### Primary key
+
+List the exact primary-key columns.
+
+If none are explicitly defined, write:
+
+* None explicitly defined.
+
+### Foreign-key relationships
+
+List every explicitly defined outgoing foreign key using this format:
+
+* `{source_column}` references `{target_schema}.{target_table}.{target_column}`
+
+Support composite foreign keys by listing all participating source and target columns together.
+
+If none are explicitly defined, write:
+
+* None explicitly defined.
+
+### Referenced by
+
+List every supplied incoming foreign-key relationship using this format:
+
+* `{source_schema}.{source_table}.{source_column}` references `{current_table}.{target_column}`
+
+If incoming relationships were not supplied or none exist, write:
+
+* None explicitly provided.
+
+### Important columns
+
+List all columns that are especially relevant for joining, filtering, grouping, aggregation, ranking, business interpretation, or date analysis.
+
+Do not restrict this section to an arbitrary number of columns.
+
+Use this format:
+
+* `{column_name}` — `{data_type}` — concise explanation based only on metadata
+
+### All columns
+
+List every column from the supplied schema metadata exactly once.
+
+Use this format:
+
+* `{column_name}` — type: `{data_type}`; nullable: `{true_or_false}`; role: `{brief metadata-grounded role}`
+
+Include primary-key, foreign-key, date, status, category, numeric, and descriptive columns.
+
+Do not omit any column.
+
+### Semantic retrieval terms
+
+List concise words or phrases that users might naturally use when referring to this table or its columns.
+
+Derive these terms from:
+
+* Exact table name
+* Exact column names
+* Table and column comments
+* Verified business meaning supported by metadata
+
+Include direct column concepts such as `brand`, `payment status`, `order status`, `unit cost`, or `sales channel` when those columns explicitly exist.
+
+Do not add unsupported synonyms.
+
+### Analytical capabilities
+
+List calculations or query operations directly supported by the table’s columns, such as:
+
+* Count rows or entities
+* Group by a categorical column
+* Sum or average a numeric column
+* Filter by a status column
+* Group by month using a date column
+* Join to a verified related table
+
+Do not invent derived business formulas.
+
+### Example questions
+
+Provide 4–8 natural-language questions that this table can help answer.
+
+Requirements:
+
+* Cover important grouping, filtering, date, status, and numeric columns when present.
+* Include exact business concepts represented by columns that might otherwise be overlooked.
+* Clearly mention when answering a question also requires a verified related table.
+* Do not create questions that require unavailable columns or unverified relationships.
+
+### Unverified suggestions
+
+Only include this section when the metadata strongly suggests a possible relationship that is not explicitly declared.
+
+Each suggestion must:
+
+* Be labeled unverified.
+* Explain the naming evidence.
+* State that it must not be used as a trusted join until verified.
+
+If there are no such suggestions, write:
+
+* None.

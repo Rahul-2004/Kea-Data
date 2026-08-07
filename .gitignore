@@ -1,1 +1,14 @@
 /relational-datasets
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Environment
+.env
+
+# Output / Data
+output/
+src/output/
