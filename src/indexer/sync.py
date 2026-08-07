@@ -77,7 +77,7 @@ def main():
             processed_ids.add(record_id)
             
             # 2. Build text and embedding hash
-            text_content = build_embedding_text(db, schema, table, desc, data.get("metadata", {}))
+            text_content = build_embedding_text(db, schema, table, desc, data.get("metadata", {}), rels)
             embed_hash = generate_embedding_hash(text_content, "mistral-embed")
             
             # 3. Check if we can skip
