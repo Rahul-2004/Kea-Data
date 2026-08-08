@@ -1,6 +1,6 @@
 # Text-to-SQL Workspace
 
-This repository contains the backend and frontend for the Text-to-SQL system. 
+This repository contains the backend and frontend for the Text-to-SQL system.
 
 ## Frontend
 
@@ -37,6 +37,13 @@ npm start
 
 A thin HTTP adapter has been added to expose the existing Text-to-SQL pipeline over an API.
 
+### Environment Setup
+
+Copy `.env.example` to `.env` and provide your credentials:
+```bash
+cp .env.example .env
+```
+
 ### Starting the API
 
 Ensure your Python virtual environment is activated, then run:
@@ -48,6 +55,12 @@ uvicorn api.app:app --host 127.0.0.1 --port 8000
 The API will be available at [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 ## Environment Variables
+
+### Backend
+
+Configure the required variables in `.env` based on `.env.example`:
+- `DATABASE_URL`: PostgreSQL connection string.
+- `MISTRAL_API_KEY`: API key for Mistral AI LLM service.
 
 ### Frontend
 
